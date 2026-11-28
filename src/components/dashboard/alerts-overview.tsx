@@ -169,6 +169,7 @@ export async function AlertsOverview({
                 return (
                   <li key={`${place.key}:${alert.id}`} className="min-w-0">
                     <Link
+                      data-touch-target
                       href={placeHref(place)}
                       title={description.when}
                       className="flex items-center gap-1.5 rounded-full border border-border bg-background/70 py-1 pr-3 pl-2 text-sm transition-colors hover:bg-background dark:bg-background/40 dark:hover:bg-background/60"

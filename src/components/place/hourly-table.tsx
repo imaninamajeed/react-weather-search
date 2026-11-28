@@ -10,7 +10,10 @@ export async function HourlyTable({ hours, units }: { hours: HourlyPoint[]; unit
   const labels = unitLabels(units);
   return (
     <details className="group mt-4 overflow-hidden rounded-2xl border border-border">
-      <summary className="cursor-pointer px-4 py-2.5 text-sm font-medium select-none fit:py-1.5">
+      <summary
+        data-touch-target
+        className="cursor-pointer px-4 py-2.5 text-sm font-medium select-none fit:py-1.5"
+      >
         {text.view}
       </summary>
       <div

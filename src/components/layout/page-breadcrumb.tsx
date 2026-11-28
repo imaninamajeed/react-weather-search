@@ -55,7 +55,11 @@ export function PageBreadcrumb({ trail }: { trail: Crumb[] }) {
                   <BreadcrumbPage className="block whitespace-nowrap">{crumb.label}</BreadcrumbPage>
                 ) : (
                   <BreadcrumbLink asChild>
-                    <Link href={crumb.href} className="block max-w-36 truncate sm:max-w-64">
+                    <Link
+                      href={crumb.href}
+                      data-touch-target
+                      className="block max-w-36 truncate sm:max-w-64"
+                    >
                       {crumb.label}
                     </Link>
                   </BreadcrumbLink>

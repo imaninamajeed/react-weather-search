@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { SkyPanel } from "@/components/shared/sky-panel";
 import { skyPreset, type SkyPalette } from "@/lib/weather/sky";
+import { cn } from "@/lib/utils";
 
 /**
  * The banner that opens a top-level page (Alerts, Locations, Map), painted with a sky that sets the
@@ -18,6 +19,7 @@ export function PageBanner({
   lead,
   palette,
   aside,
+  compactOnPhone = false,
   children,
 }: {
   /** Names the banner's headline for assistive tech; unique on the page. */
@@ -28,6 +30,11 @@ export function PageBanner({
   /** The sky behind it (see lib/weather/sky.ts). */
   palette: SkyPalette;
   aside?: ReactNode;
+  /**
+   * Below `sm`, show only the label and headline (the lead and the aside wait for a wider screen).
+   * For a page whose content needs the whole first screen of a phone, as the map and its scrubber do.
+   */
+  compactOnPhone?: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -41,12 +48,17 @@ export function PageBanner({
           >
             {title}
           </h2>
-          <p className="mt-3 max-w-prose text-base text-muted-foreground sm:mt-4 sm:text-lg">
+          <p
+            className={cn(
+              "mt-3 max-w-prose text-base text-muted-foreground sm:mt-4 sm:text-lg",
+              compactOnPhone && "max-sm:hidden",
+            )}
+          >
             {lead}
           </p>
           {children}
         </div>
-        {aside}
+        {aside && compactOnPhone ? <div className="max-sm:hidden">{aside}</div> : aside}
       </div>
     </SkyPanel>
   );

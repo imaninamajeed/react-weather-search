@@ -147,8 +147,10 @@ multi-column pages.
   `text-[11px]` or smaller. The only exceptions are letters inside an SVG (compass points, chart
   ticks).
 - **Touch targets are 44 px.** `Button`, `Toggle` and `ToggleGroupItem` get an invisible 44 px hit
-  area on touch screens from `globals.css` (`@media (pointer: coarse)`); add `data-touch-target` to
-  a hand-made link or control to give it the same. Keep 8 px between neighbouring targets.
+  area on touch screens from `globals.css` (`@media (pointer: coarse)`), as do menu and dialog
+  triggers, tabs and slider thumbs; menu and search-palette rows grow to 44 px. Add
+  `data-touch-target` to a hand-made link or control to give it the same. Keep 8 px between
+  neighbouring targets.
 - **Sideways scrolling is only for strips and tables**, never the page. A strip that swipes is
   focusable (`tabIndex={0}`) and fades at the edge; a `Table` container is focusable for the same
   reason.

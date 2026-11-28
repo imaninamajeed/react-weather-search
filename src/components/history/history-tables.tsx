@@ -24,7 +24,10 @@ export async function HistoryTables({
   return (
     <div className="space-y-3 fit:grid fit:grid-cols-2 fit:items-start fit:gap-2 fit:space-y-0">
       <details className="rounded-lg border border-border">
-        <summary className="cursor-pointer px-4 py-2.5 text-sm font-medium select-none">
+        <summary
+          data-touch-target
+          className="cursor-pointer px-4 py-2.5 text-sm font-medium select-none"
+        >
           {text.monthlyView}
         </summary>
         <div className={wrapper} tabIndex={0} role="region" aria-label={text.monthlyRegion}>
@@ -71,7 +74,10 @@ export async function HistoryTables({
       </details>
 
       <details className="rounded-lg border border-border">
-        <summary className="cursor-pointer px-4 py-2.5 text-sm font-medium select-none">
+        <summary
+          data-touch-target
+          className="cursor-pointer px-4 py-2.5 text-sm font-medium select-none"
+        >
           {text.dailyView}
         </summary>
         <div className={wrapper} tabIndex={0} role="region" aria-label={text.dailyRegion}>
