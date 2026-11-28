@@ -4,6 +4,7 @@ import { getPreferences, writePreferences } from "@/lib/preferences";
 import {
   MAX_PLACES,
   addPlace,
+  homeFirst,
   insertPlace,
   movePlace as movePlaceIn,
   removePlace as removePlaceIn,
@@ -75,13 +76,46 @@ export async function restorePlace(
     : { ok: false, error: text.limit };
 }
 
-export async function setHome(key: string): Promise<ActionResult> {
+export async function setHome(
+  key: string,
+): Promise<ActionResult<{ previousHomeKey: string | null; added: boolean }>> {
   const text = await messages();
   const place = await resolve(key);
   if (!place) return { ok: false, error: text.notFound };
-  return (await update((prefs) => setHomeIn(prefs, place)))
-    ? { ok: true }
-    : { ok: false, error: text.limit };
+  const before = await getPreferences();
+  const next = setHomeIn(before, place);
+  if (!next) return { ok: false, error: text.limit };
+  await writePreferences(next);
+  // What Undo needs: which home to go back to, and whether making this one home also saved it.
+  return {
+    ok: true,
+    previousHomeKey: before.homeKey,
+    added: !before.places.some((saved) => saved.key === place.key),
+  };
+}
+
+/**
+ * Undo for setHome: home goes back to what it was (or to none), and a place that was only saved by
+ * being made home is removed again. The previous home must still be a saved place.
+ */
+export async function restoreHome(
+  key: string,
+  previousHomeKey: string | null,
+  added: boolean,
+): Promise<ActionResult> {
+  if (
+    typeof key !== "string" ||
+    (previousHomeKey !== null && typeof previousHomeKey !== "string")
+  ) {
+    return { ok: false, error: (await messages()).errors.invalidRequest };
+  }
+  await update((prefs) => {
+    const places =
+      added === true ? prefs.places.filter((place) => place.key !== key) : prefs.places;
+    const homeKey = places.some((place) => place.key === previousHomeKey) ? previousHomeKey : null;
+    return homeFirst({ ...prefs, places, homeKey });
+  });
+  return { ok: true };
 }
 
 export async function movePlace(key: string, direction: "up" | "down"): Promise<ActionResult> {

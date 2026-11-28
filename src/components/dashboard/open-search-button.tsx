@@ -1,8 +1,8 @@
 "use client";
 
-import { IconSearch } from "@tabler/icons-react";
+import { IconCurrentLocation, IconSearch } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
-import { OPEN_SEARCH_EVENT } from "@/components/search/search-command";
+import { LOCATE_EVENT, OPEN_SEARCH_EVENT } from "@/components/search/search-command";
 import { useMessages } from "@/lib/i18n/client";
 
 export function OpenSearchButton({
@@ -23,6 +23,17 @@ export function OpenSearchButton({
     >
       <IconSearch aria-hidden="true" />
       {label ?? t.dashboard.searchLocation}
+    </Button>
+  );
+}
+
+/** Asks the browser where you are and opens that spot's forecast (the palette shows how it went). */
+export function UseMyLocationButton() {
+  const t = useMessages();
+  return (
+    <Button variant="outline" onClick={() => window.dispatchEvent(new Event(LOCATE_EVENT))}>
+      <IconCurrentLocation aria-hidden="true" />
+      {t.search.useMyLocation}
     </Button>
   );
 }

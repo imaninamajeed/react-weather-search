@@ -107,7 +107,10 @@ test.describe("dashboard versus places", () => {
     await expect(page.getByRole("button", { name: /^Move / })).toHaveCount(0);
     await expect(page.getByRole("tab", { name: /Saved Locations/ })).toHaveCount(0);
 
-    await page.getByRole("main").getByRole("link", { name: "Locations", exact: true }).click();
+    await page
+      .getByRole("main")
+      .getByRole("link", { name: "Manage Locations", exact: true })
+      .click();
     await expect(page).toHaveURL(/\/places$/);
   });
 

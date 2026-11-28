@@ -35,7 +35,7 @@ export const place = defineMessages(
       humidity: "Humidity",
       dewPoint: (feel: string, temperature: string) => `${feel} · dew point ${temperature}`,
       comfortLevels: {
-        dry: "Dry Air",
+        dry: "Feels Dry",
         comfortable: "Comfortable",
         sticky: "A Little Sticky",
         muggy: "Muggy",
@@ -253,7 +253,7 @@ export const place = defineMessages(
       humidity: "Kelembapan",
       dewPoint: (feel, temperature) => `${feel} · takat embun ${temperature}`,
       comfortLevels: {
-        dry: "Udara Kering",
+        dry: "Terasa Kering",
         comfortable: "Selesa",
         sticky: "Sedikit Melekit",
         muggy: "Lembap dan Rimas",

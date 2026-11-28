@@ -45,7 +45,7 @@ export async function AlertsView({
   const totalOfficial = official(everyAlert).length;
   const warnings = everyAlert.filter((a) => a.severity === "warning").length;
 
-  // Most serious first: within a place, and between places (most warnings, then most alerts). The sort
+  // Most serious first: within a place, and between places (most warnings). The sort
   // is stable, so places that tie stay in the order you follow them, home first.
   const warningCount = (alerts: { severity: string }[]) =>
     alerts.filter((a) => a.severity === "warning").length;
@@ -55,10 +55,7 @@ export async function AlertsView({
       alerts: (officialOnly ? official(entry.alerts) : entry.alerts).toSorted(compareBySeverity),
     }))
     .filter((entry) => entry.alerts.length > 0)
-    .toSorted(
-      (a, b) =>
-        warningCount(b.alerts) - warningCount(a.alerts) || b.alerts.length - a.alerts.length,
-    );
+    .toSorted((a, b) => warningCount(b.alerts) - warningCount(a.alerts));
 
   return (
     <div className="flex flex-col gap-4 fit:gap-3">

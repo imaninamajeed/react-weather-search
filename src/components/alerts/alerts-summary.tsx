@@ -60,9 +60,11 @@ export async function AlertsSummary({
       ? text.noActive(placesLabel)
       : none
         ? text.incomplete
-        : affected === places
-          ? text.acrossAll(placesLabel)
-          : text.inSome(affected, placesLabel);
+        : places === 1
+          ? text.atYourLocation
+          : affected === places
+            ? text.acrossAll(placesLabel)
+            : text.inSome(affected, placesLabel);
 
   const palette =
     warnings > 0 ? "storm" : advisories > 0 ? "rain-day" : clear ? "clear-day" : "overcast-day";

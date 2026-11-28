@@ -8,13 +8,13 @@ export const dashboard = defineMessages(
     homeForecast: "Your home forecast",
     yourLocations: "Saved Locations",
     openAnyLocation: "Open any location for its full forecast",
-    locations: "Locations",
+    locations: "Manage Locations",
     onlyHome:
       "Your home location is the only one you follow so far. Add another to see its conditions here.",
     searchLocation: "Search for a Location",
     addTile: {
       followAnother: "Follow another location.",
-      description: "Search any city and it joins this dashboard and your sidebar.",
+      description: "Search any city and it joins this dashboard and your list of locations.",
       addLocation: "Add a Location",
       orPickOnMap: "or pick it on the map",
     },
@@ -91,7 +91,7 @@ export const dashboard = defineMessages(
       label: "Saved Locations",
       countries: "Countries",
       none: "No locations yet",
-      following: (count: number) => `${count} saved`,
+      following: (count: number) => `${count} ${count === 1 ? "location" : "locations"}`,
       leadNone: "Search for a city to follow it and compare the week ahead.",
       lead: (home: string) => `Home is ${home}. Conditions now and the week ahead, side by side.`,
       leadExample: (example: string) =>
@@ -153,14 +153,14 @@ export const dashboard = defineMessages(
     homeForecast: "Ramalan cuaca rumah anda",
     yourLocations: "Lokasi Tersimpan",
     openAnyLocation: "Buka mana-mana lokasi untuk ramalan penuhnya",
-    locations: "Lokasi",
+    locations: "Urus Lokasi",
     onlyHome:
       "Setakat ini hanya lokasi rumah anda yang anda ikuti. Tambah satu lagi untuk melihat keadaannya di sini.",
     searchLocation: "Cari Lokasi",
     addTile: {
       followAnother: "Ikuti lokasi lain.",
       description:
-        "Cari mana-mana bandar dan ia akan menyertai papan pemuka ini dan bar sisi anda.",
+        "Cari mana-mana bandar dan ia akan menyertai papan pemuka ini dan senarai lokasi anda.",
       addLocation: "Tambah Lokasi",
       orPickOnMap: "atau pilih di peta",
     },
@@ -238,7 +238,7 @@ export const dashboard = defineMessages(
       label: "Lokasi Tersimpan",
       countries: "Negara",
       none: "Belum ada lokasi",
-      following: (count) => `${count} disimpan`,
+      following: (count) => `${count} lokasi`,
       leadNone: "Cari sebuah bandar untuk mengikutinya dan bandingkan cuaca seminggu ke hadapan.",
       lead: (home) => `Rumah ialah ${home}. Keadaan kini dan seminggu ke hadapan, bersebelahan.`,
       leadExample: (example) =>

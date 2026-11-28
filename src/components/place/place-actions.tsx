@@ -3,9 +3,10 @@
 import { IconBookmark, IconBookmarkFilled, IconHome, IconRadar } from "@tabler/icons-react";
 import { useTransition } from "react";
 import { toast } from "sonner";
-import { removePlace, restorePlace, savePlace, setHome } from "@/app/actions";
+import { removePlace, restoreHome, restorePlace, savePlace, setHome } from "@/app/actions";
 import { useOnlineStatus } from "@/components/pwa/use-online-status";
 import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useMessages } from "@/lib/i18n/client";
 
@@ -48,7 +49,12 @@ export function PlaceActions({ placeKey, placeName, saved, isHome }: PlaceAction
     startTransition(async () => {
       const result = await setHome(placeKey);
       if (!result.ok) return void toast.error(result.error);
-      toast.success(t.dashboard.controls.nowHome(placeName));
+      toast.success(t.dashboard.controls.nowHome(placeName), {
+        action: {
+          label: t.common.undo,
+          onClick: () => void restoreHome(placeKey, result.previousHomeKey, result.added),
+        },
+      });
     });
   }
 
@@ -75,10 +81,11 @@ export function PlaceActions({ placeKey, placeName, saved, isHome }: PlaceAction
         {saved ? t.place.actions.savedState : t.place.actions.save}
       </Button>
       {isHome ? (
-        <span className="inline-flex h-7 items-center gap-1 px-2 text-[0.8rem] text-muted-foreground">
-          <IconHome aria-hidden="true" className="size-3.5" />
+        // A badge, as on the dashboard: plain grey text here read as a disabled button.
+        <Badge variant="secondary">
+          <IconHome aria-hidden="true" />
           {t.dashboard.hero.home}
-        </span>
+        </Badge>
       ) : (
         <Button
           variant="ghost"

@@ -49,13 +49,20 @@ export async function PlacesGrid({ places, units }: { places: Place[]; units: Un
   };
   const sorted = entries.sort((a, b) => urgency(a) - urgency(b) || a.index - b.index);
   const shown = sorted.slice(0, MAX_TILES);
+  const anyBand = shown.some((entry) => entry.forecast && entry.alerts.length > 0);
 
   return (
     <>
       <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3">
         {shown.map(({ place, forecast, alerts }) => (
           <li key={place.key}>
-            <LocationTile place={place} units={units} forecast={forecast} alerts={alerts} />
+            <LocationTile
+              place={place}
+              units={units}
+              forecast={forecast}
+              alerts={alerts}
+              reserveBand={anyBand}
+            />
           </li>
         ))}
       </ul>

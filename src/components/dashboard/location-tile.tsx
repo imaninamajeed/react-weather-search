@@ -35,12 +35,15 @@ export async function LocationTile({
   units,
   forecast,
   alerts,
+  reserveBand = false,
 }: {
   place: Place;
   units: Units;
   /** Null when the forecast could not be fetched: the tile still links to the place. */
   forecast: Forecast | null;
   alerts: WeatherAlert[];
+  /** Another tile in the row has an alert band: keep an empty one here so the tiles line up. */
+  reserveBand?: boolean;
 }) {
   const { locale, t } = await getI18n();
   const severity = highestSeverity(alerts);
@@ -49,16 +52,23 @@ export async function LocationTile({
   return (
     <article
       className={cn(
-        "relative flex h-full flex-col overflow-hidden rounded-3xl bg-background shadow-md transition-[box-shadow,background-color] focus-within:ring-2 focus-within:ring-ring/50 hover:shadow-lg dark:bg-background dark:hover:bg-[color-mix(in_oklch,var(--background),white_5%)]",
+        "relative flex h-full flex-col overflow-hidden rounded-3xl bg-background shadow-md transition-[box-shadow,background-color] hover:shadow-lg has-[a:focus-visible]:ring-[3px] has-[a:focus-visible]:ring-ring dark:bg-background dark:hover:bg-[color-mix(in_oklch,var(--background),white_5%)]",
       )}
     >
-      {severity && top && forecast && (
+      {severity && top && forecast ? (
         <AlertBand
           severity={severity}
           title={describeAlert(top, units, forecast.current.time, locale).title}
           more={rest.length}
           t={t}
         />
+      ) : (
+        reserveBand && (
+          // The band's own box, empty.
+          <div aria-hidden="true" className="border-b border-transparent py-3 text-xs">
+            &nbsp;
+          </div>
+        )
       )}
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">

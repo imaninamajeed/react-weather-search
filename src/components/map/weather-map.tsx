@@ -824,14 +824,19 @@ export function WeatherMap({ places, radar, units, center, focused = false }: We
         {failed && (
           <div
             role="alert"
-            className="absolute inset-0 flex items-center justify-center bg-card p-6 text-center"
+            // Above the pins and the map's buttons, which would otherwise float over the message.
+            className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-card p-6 text-center"
           >
             <p className="max-w-sm text-muted-foreground">{t.map.mapFailed}</p>
+            <Button variant="outline" size="sm" onClick={() => window.location.reload()}>
+              {t.common.tryAgain}
+            </Button>
           </div>
         )}
       </div>
 
-      {radar && latest ? (
+      {/* With no map there is nothing for the radar controls to drive. */}
+      {failed ? null : radar && latest ? (
         <div className="grid gap-4 rounded-xl border border-border p-4 md:grid-cols-[1fr_16rem] md:items-center fit:p-3">
           <div className="flex items-center gap-4">
             <Button

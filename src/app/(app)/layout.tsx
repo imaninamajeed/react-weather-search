@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Text } from "@/lib/i18n/text";
 import { OfflineBanner } from "@/components/pwa/offline-banner";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { SidebarMemory } from "@/components/layout/sidebar-memory";
@@ -18,6 +20,16 @@ export default function AppLayout({ children, crumbs }: LayoutProps<"/">) {
           <OfflineBanner />
           <AppHeader crumbs={crumbs} />
           {children}
+          {/* A phone has no sidebar, so the way to About (sources, methods, privacy) is here. */}
+          <footer className="px-4 pb-4 text-center text-xs text-muted-foreground md:hidden">
+            <Link
+              href="/about"
+              data-touch-target
+              className="underline decoration-border underline-offset-4"
+            >
+              <Text id="nav.aboutIsobar" />
+            </Link>
+          </footer>
         </div>
       </SidebarProvider>
       <MainNav />

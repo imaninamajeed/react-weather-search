@@ -76,7 +76,18 @@ export async function WeekStrip({
               >
                 {isToday ? t.common.today : formatWeekday(day.date, "short", locale)}
               </p>
-              <WeatherIcon name={weather.icon} className="mx-auto mt-2 size-7" />
+              {/* Its own line under the day, so it never sits on the day's name in a narrow column. */}
+              <p className="mt-1 flex h-3.5 justify-center">
+                {severity && (
+                  <AlertIcon
+                    className={cn(
+                      "size-3.5",
+                      severity === "warning" ? "text-warning" : "text-advisory",
+                    )}
+                  />
+                )}
+              </p>
+              <WeatherIcon name={weather.icon} className="mx-auto mt-1 size-7" />
               <p className="mt-2 text-sm font-medium sm:text-base">
                 {formatTemperature(day.temperatureMax, units)}
               </p>
@@ -97,15 +108,6 @@ export async function WeekStrip({
                 {day.precipitationProbabilityMax}%
               </p>
             </div>
-            {severity && (
-              <AlertIcon
-                aria-hidden="true"
-                className={cn(
-                  "absolute top-1 right-1 size-3.5",
-                  severity === "warning" ? "text-warning" : "text-advisory",
-                )}
-              />
-            )}
           </li>
         );
       })}

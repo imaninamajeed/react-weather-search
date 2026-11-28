@@ -48,6 +48,7 @@ export const alerts = defineMessages(
       incomplete:
         "Nothing active in what we could reach, but some checks didn't finish. Details are below.",
       acrossAll: (where: string) => `Across all of ${where}.`,
+      atYourLocation: "At your location.",
       inSome: (count: number, where: string) => `In ${count} of ${where}.`,
       yourLocation: "your location",
       yourLocations: (count: number) => `your ${count} locations`,
@@ -126,6 +127,7 @@ export const alerts = defineMessages(
       incomplete:
         "Tiada yang aktif dalam apa yang dapat kami capai, tetapi sebahagian semakan tidak selesai. Butirannya di bawah.",
       acrossAll: (where) => `Di seluruh ${where}.`,
+      atYourLocation: "Di lokasi anda.",
       inSome: (count, where) => `Di ${count} daripada ${where}.`,
       yourLocation: "lokasi anda",
       yourLocations: (count) => `${count} lokasi anda`,
