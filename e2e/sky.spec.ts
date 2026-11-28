@@ -23,6 +23,8 @@ for (const scheme of ["light", "dark"] as const) {
         await page.setViewportSize(size);
         await page.goto(`/place/${SKY_LATITUDE},${index + 1}`);
         const hero = "header:has(#place-title)";
+        // While the page streams in, the hero can be in the document twice for a moment.
+        await expect(page.locator(hero)).toHaveCount(1);
         await expect(page.locator(hero)).toHaveAttribute("data-sky", scene.palette);
         const result = await measureTextContrast(page, hero);
         expect(result.measured, "the hero has text to measure").toBeGreaterThan(10);

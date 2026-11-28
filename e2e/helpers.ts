@@ -107,7 +107,15 @@ interface TextSample {
  */
 export async function measureTextContrast(page: Page, selector: string) {
   const root = page.locator(selector).first();
-  await root.scrollIntoViewIfNeeded();
+  // The page streams: a section's fallback is swapped for its content, and the node found a moment
+  // ago can be gone by the next call ("not attached to the DOM", seen on slow CI runners). Measure
+  // only once the same node has stayed in the document for a beat.
+  await expect(async () => {
+    const node = await root.elementHandle({ timeout: 5_000 });
+    await page.waitForTimeout(300);
+    expect(await node?.evaluate((element) => element.isConnected)).toBe(true);
+    await root.scrollIntoViewIfNeeded({ timeout: 5_000 });
+  }).toPass({ timeout: 30_000 });
   const texts = await root.evaluate((element) => {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 1;
