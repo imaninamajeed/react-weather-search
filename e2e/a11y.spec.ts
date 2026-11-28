@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { expectNoSeriousViolations, mockMapNetwork, seedPlaces } from "./helpers";
 
 test.use({
@@ -52,6 +52,10 @@ for (const scheme of ["light", "dark"] as const) {
     await page.goto("/places");
     await page.getByRole("tab", { name: /Saved Locations/ }).waitFor();
     await page.waitForLoadState("networkidle");
+    await expectNoSeriousViolations(page);
+    // The saved tiles and the week-ahead table are on the second tab, which is hidden until chosen.
+    await page.getByRole("tab", { name: /Saved Locations/ }).click();
+    await expect(page.getByRole("region", { name: "7-Day Outlook Table" })).toBeVisible();
     await expectNoSeriousViolations(page);
   });
 }

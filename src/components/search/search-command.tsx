@@ -39,6 +39,8 @@ const DEBOUNCE_MS = 250;
 
 /** Dispatch on `window` to open the dialog from elsewhere (e.g. the dashboard's empty state). */
 export const OPEN_SEARCH_EVENT = "isobar:open-search";
+/** Dispatch on `window` to open the dialog and go straight to "Use My Location". */
+export const LOCATE_EVENT = "isobar:locate";
 
 /** The pages the palette can jump to, so ⌘K is a way around the whole app and not only to a city. */
 const DESTINATIONS = [
@@ -66,7 +68,7 @@ export function SearchTrigger() {
     >
       <IconSearch aria-hidden="true" className="size-4" />
       <span className="hidden flex-1 text-left font-normal sm:inline">{t.search.trigger}</span>
-      <kbd className="hidden rounded border border-border px-1.5 font-heading text-[0.6875rem] sm:inline">
+      <kbd className="hidden rounded border border-border px-1.5 font-heading text-xs sm:inline">
         /
       </kbd>
     </Button>
@@ -116,6 +118,7 @@ export function SearchCommand({
 
   // Read through a ref so the key listener (registered once) always flips from the current theme.
   const toggleThemeRef = useRef(() => {});
+  const locateRef = useRef<() => void>(() => {});
   useEffect(() => {
     toggleThemeRef.current = () => setTheme(resolvedTheme === "dark" ? "light" : "dark");
   }, [resolvedTheme, setTheme]);
@@ -151,11 +154,18 @@ export function SearchCommand({
       }
     }
     const openFromEvent = () => setOpen(true);
+    // The palette opens too, so the "finding you" and "couldn't locate you" notices have a home.
+    const locateFromEvent = () => {
+      setOpen(true);
+      locateRef.current();
+    };
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener(OPEN_SEARCH_EVENT, openFromEvent);
+    window.addEventListener(LOCATE_EVENT, locateFromEvent);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener(OPEN_SEARCH_EVENT, openFromEvent);
+      window.removeEventListener(LOCATE_EVENT, locateFromEvent);
     };
   }, []);
 
@@ -223,10 +233,21 @@ export function SearchCommand({
     );
   }
 
+  useEffect(() => {
+    locateRef.current = locate;
+  });
+
   const settled = searchable && debounced === query && result.query === query;
   const loading = searchable && !settled;
   const failed = settled && result.places === null;
   const places = settled ? (result.places ?? []) : [];
+
+  const labels = places.map(placeLabel);
+  const twins = new Set(labels.filter((label, index) => labels.indexOf(label) !== index));
+  // A place you follow is already listed above, under your locations.
+  const recentOnly = recents.filter(
+    (recent) => !followed.some((place) => place.key === recent.key),
+  );
 
   let status = notice;
   if (!status && searchable && !online) {
@@ -270,7 +291,14 @@ export function SearchCommand({
             {places.length > 0 && (
               <CommandGroup heading={t.search.groups.locations}>
                 {places.map((place) => (
-                  <PlaceItem key={place.key} place={place} icon={IconMapPin} onSelect={go} />
+                  <PlaceItem
+                    key={place.key}
+                    place={place}
+                    icon={IconMapPin}
+                    onSelect={go}
+                    // Two results with the same name and region can only be told apart by where they are.
+                    detail={twins.has(placeLabel(place)) ? coordinateLabel(place) : undefined}
+                  />
                 ))}
               </CommandGroup>
             )}
@@ -288,9 +316,9 @@ export function SearchCommand({
               </CommandGroup>
             )}
 
-            {!searchable && recents.length > 0 && (
+            {!searchable && recentOnly.length > 0 && (
               <CommandGroup heading={t.search.groups.recent}>
-                {recents.map((place) => (
+                {recentOnly.map((place) => (
                   <PlaceItem key={place.key} place={place} icon={IconClock} onSelect={go} />
                 ))}
               </CommandGroup>
@@ -353,20 +381,33 @@ export function SearchCommand({
   );
 }
 
+const placeLabel = (place: Place) => `${place.name}|${formatPlaceSubtitle(place)}`;
+
+/** "7.25°S 112.75°E" */
+function coordinateLabel({ latitude, longitude }: Place) {
+  const part = (value: number, positive: string, negative: string) =>
+    `${Math.abs(value).toFixed(2)}°${value >= 0 ? positive : negative}`;
+  return `${part(latitude, "N", "S")} ${part(longitude, "E", "W")}`;
+}
+
 function PlaceItem({
   place,
   icon: Icon,
   onSelect,
+  detail,
 }: {
   place: Place;
   icon: typeof IconMapPin;
   onSelect: (place: Place) => void;
+  /** Shown after the subtitle, e.g. coordinates for same-named results. */
+  detail?: string;
 }) {
   return (
     <CommandItem value={place.key} onSelect={() => onSelect(place)}>
       <Icon aria-hidden="true" />
       <span className="font-medium">{place.name}</span>
       <span className="truncate text-muted-foreground">{formatPlaceSubtitle(place)}</span>
+      {detail && <span className="tnum shrink-0 text-xs text-muted-foreground">{detail}</span>}
     </CommandItem>
   );
 }

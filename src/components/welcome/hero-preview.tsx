@@ -80,7 +80,7 @@ export function HeroPreview({ className }: { className?: string }) {
               />
             ))}
           </svg>
-          <div className="mt-1 flex justify-between font-heading text-[0.625rem] font-semibold tracking-[0.12em] uppercase">
+          <div className="mt-1 flex justify-between font-heading text-xs font-semibold tracking-[0.12em] uppercase">
             <span style={{ color: legible(VERDICT_COLOUR.high) }}>{text.high}</span>
             <span style={{ color: legible(VERDICT_COLOUR.low) }}>{text.low}</span>
           </div>

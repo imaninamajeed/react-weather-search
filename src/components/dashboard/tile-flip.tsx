@@ -46,7 +46,6 @@ export function TileFlip({
       <button
         type="button"
         data-tile
-        aria-label={label}
         aria-expanded={pinned}
         onPointerDown={(event) => (pointer.current = event.pointerType)}
         // A mouse hovers its way in; only a finger or pen taps the list open.
@@ -57,6 +56,9 @@ export function TileFlip({
         )}
       >
         {face}
+        {/* After the visible text, not instead of it: a name that leaves out what is on screen
+            fails voice control (WCAG 2.5.3, axe label-content-name-mismatch). */}
+        <span className="sr-only">{label}</span>
       </button>
 
       <div

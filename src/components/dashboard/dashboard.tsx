@@ -18,7 +18,7 @@ import { AddPlaceTile } from "./add-place-tile";
 import { AlertsOverview } from "./alerts-overview";
 import { DashboardHero } from "./dashboard-hero";
 import { Onboarding } from "./onboarding";
-import { PlacesGrid } from "./places-grid";
+import { MAX_TILES, PlacesGrid } from "./places-grid";
 
 // getForecast is cached, so the hero, the insights and the chart share one upstream call while
 // each streams in (and can fail) on its own.
@@ -38,13 +38,14 @@ function HeroSkeleton() {
   return <Skeleton aria-hidden="true" className="h-[28rem] w-full rounded-4xl lg:h-[26rem]" />;
 }
 
-function TilesSkeleton() {
+/** As many placeholders as tiles will arrive (see MAX_TILES), so the row does not reflow. */
+function TilesSkeleton({ count }: { count: number }) {
   return (
     <ul
       aria-hidden="true"
       className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3"
     >
-      {[0, 1].map((tile) => (
+      {Array.from({ length: Math.min(count, MAX_TILES) }, (_, tile) => (
         <li key={tile}>
           <Skeleton className="h-80 w-full rounded-3xl" />
         </li>
@@ -128,7 +129,7 @@ export async function Dashboard({ searchParams }: { searchParams: Promise<{ mana
             // Nothing to compare yet, so the way to add a place stands alone, full width.
             <AddPlaceTile description={text.onlyHome} />
           ) : (
-            <Suspense fallback={<TilesSkeleton />}>
+            <Suspense fallback={<TilesSkeleton count={others.length} />}>
               <PlacesGrid places={others} units={units} />
             </Suspense>
           )}

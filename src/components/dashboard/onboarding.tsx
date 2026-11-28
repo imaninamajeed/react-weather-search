@@ -2,7 +2,7 @@ import Link from "next/link";
 import { NoPlacesArt } from "@/components/shared/illustrations";
 import { Button } from "@/components/ui/button";
 import { getI18n } from "@/lib/i18n/server";
-import { OpenSearchButton } from "./open-search-button";
+import { OpenSearchButton, UseMyLocationButton } from "./open-search-button";
 
 export async function Onboarding() {
   const { t } = await getI18n();
@@ -18,7 +18,8 @@ export async function Onboarding() {
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
           <OpenSearchButton />
-          <Button asChild variant="outline">
+          <UseMyLocationButton />
+          <Button asChild variant="ghost">
             <Link href="/">{text.whatIsobarDoes}</Link>
           </Button>
         </div>

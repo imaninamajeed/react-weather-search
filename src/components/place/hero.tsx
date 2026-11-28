@@ -68,10 +68,7 @@ export async function PlaceHero({
         )}
       >
         <div>
-          <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-            <p className="label-caps">{localTimeLine}</p>
-            {actions}
-          </div>
+          <p className="label-caps">{localTimeLine}</p>
           <Heading
             id="place-title"
             className={cn(
@@ -90,6 +87,8 @@ export async function PlaceHero({
           >
             {summarizeToday(forecast, units, locale)}
           </p>
+          {/* Under the weather they belong to, never above it (DESIGN.md, "Content order"). */}
+          {actions && <div className={cn("mt-5", fit && "fit:mt-3")}>{actions}</div>}
         </div>
 
         <div className="flex items-center gap-5">

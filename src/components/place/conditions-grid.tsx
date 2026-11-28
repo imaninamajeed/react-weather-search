@@ -5,13 +5,7 @@ import { TileSkeleton } from "@/components/shared/skeletons";
 import { formatHourRange } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
 import type { Messages } from "@/lib/i18n/messages";
-import {
-  convertDistance,
-  convertPressure,
-  formatDistance,
-  formatTemperature,
-  unitLabels,
-} from "@/lib/units";
+import { convertDistance, convertPressure, formatTemperature, unitLabels } from "@/lib/units";
 import type { Forecast, Units } from "@/lib/weather/types";
 import { dewPointComfort, pressureLevel } from "@/lib/weather/comfort";
 import { uvCategory, uvProtectionWindow } from "@/lib/weather/uv";
@@ -106,7 +100,7 @@ export async function ConditionsGrid({ forecast, units }: { forecast: Forecast; 
       accent="var(--icon-fog)"
       value={Number(convertDistance(current.visibility, units).toFixed(1))}
       unit={labels.distance}
-      caption={`${describeVisibility(current.visibility, t)} · ${formatDistance(current.visibility, units)}`}
+      caption={describeVisibility(current.visibility, t)}
     />,
     <Tile
       key="cloud"

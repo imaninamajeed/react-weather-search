@@ -70,7 +70,7 @@ async function HistoryRoute({ params }: Pick<PageProps<"/place/[key]/history">, 
         </SectionCard>
       </div>
 
-      <p className="border-t border-border pt-4 text-xs text-muted-foreground fit:border-0 fit:pt-0 fit:text-[0.6875rem]">
+      <p className="border-t border-border pt-4 text-xs text-muted-foreground fit:border-0 fit:pt-0">
         {text.source}
       </p>
     </div>
