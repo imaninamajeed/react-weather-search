@@ -35,7 +35,7 @@ export function SectionCard({
   children,
 }: SectionCardProps) {
   return (
-    <section aria-labelledby={`${id}-title`} className={cn("", className)}>
+    <section aria-labelledby={`${id}-title`} className={cn("min-w-0", className)}>
       <Card
         className={cn("h-full", !keepPadding && "fit:[--card-spacing:--spacing(4)]", cardClassName)}
       >

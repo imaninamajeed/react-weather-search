@@ -516,6 +516,11 @@
  * least 44px of height (and width, for icon-only buttons) through an invisible ::after. Zero
  * specificity and the components layer, so a control that positions itself (absolute, sticky)
  * still wins.
+ *
+ * A Button rendered through a Radix trigger (`<DropdownMenuTrigger asChild><Button/>`) carries the
+ * trigger's data-slot, not "button", so the menu and dialog triggers are listed too. Tabs draw their
+ * active line with ::after, so their hit area is a ::before. Rows in a menu or the search palette
+ * grow to 44px instead, since they stack with no gap to borrow from.
  */
 @layer components {
   @media (pointer: coarse) {
@@ -523,6 +528,9 @@
       [data-slot="button"],
       [data-slot="toggle"],
       [data-slot="toggle-group-item"],
+      [data-slot="dropdown-menu-trigger"],
+      [data-slot="dialog-trigger"],
+      [data-slot="slider-thumb"],
       [data-touch-target]
     ) {
       position: relative;
@@ -531,8 +539,12 @@
       [data-slot="button"],
       [data-slot="toggle"],
       [data-slot="toggle-group-item"],
+      [data-slot="dropdown-menu-trigger"],
+      [data-slot="dialog-trigger"],
+      [data-slot="slider-thumb"],
       [data-touch-target]
-    )::after {
+    )::after,
+    :where([data-slot="tabs-trigger"])::before {
       content: "";
       position: absolute;
       top: 50%;
@@ -541,10 +553,23 @@
       height: max(100%, 2.75rem);
       transform: translateY(-50%);
     }
-    :where([data-slot="button"][data-size^="icon"])::after {
+    :where(
+      [data-slot="button"][data-size^="icon"],
+      [data-slot="dialog-trigger"][data-size^="icon"],
+      [data-slot="dropdown-menu-trigger"],
+      [data-slot="slider-thumb"]
+    )::after {
       left: 50%;
       width: max(100%, 2.75rem);
       transform: translate(-50%, -50%);
+    }
+    :where(
+      [data-slot="dropdown-menu-item"],
+      [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"],
+      [data-slot="command-item"]
+    ) {
+      min-height: 2.75rem;
     }
   }
 }
@@ -616,6 +641,18 @@ div.maplibregl-map .maplibregl-ctrl-attrib * {
 }
 .maplibregl-map .maplibregl-ctrl-attrib a {
   color: inherit;
+}
+
+/* A pop-up sits above the map's own controls and credits, so its link is never covered by them. */
+.maplibregl-map .maplibregl-popup {
+  z-index: 3;
+}
+/* On a touch screen the zoom and re-centre buttons are 44px, as every other control is. */
+@media (pointer: coarse) {
+  .maplibregl-map .maplibregl-ctrl-group button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
 }
 
 /* Toasts (with their Undo) sit above the bottom tab bar, which is shown below md. */

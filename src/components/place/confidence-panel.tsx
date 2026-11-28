@@ -45,7 +45,10 @@ export async function ConfidencePanel({
       <ConfidenceChart days={days} units={units} />
 
       <details className="rounded-lg border border-border">
-        <summary className="cursor-pointer px-4 py-2.5 text-sm font-medium select-none">
+        <summary
+          data-touch-target
+          className="cursor-pointer px-4 py-2.5 text-sm font-medium select-none"
+        >
           {text.viewAsTable}
         </summary>
         <div

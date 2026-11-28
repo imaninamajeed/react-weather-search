@@ -51,6 +51,7 @@ export async function MapBanner({
       title={text.banner.title}
       lead={text.lead}
       palette="clear-night"
+      compactOnPhone
       aside={<BannerFigures figures={[{ label: text.banner.locations, value: locations }]} />}
     >
       <BackToPlace placeKey={params.place} />

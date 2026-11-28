@@ -18,6 +18,7 @@ export async function PlaceNav({
   return (
     <nav aria-label={t.place.nav.sections} className="-ml-3 flex gap-1">
       <Link
+        data-touch-target
         href={base}
         aria-current={current === "forecast" ? "page" : undefined}
         className={cn(link, current === "forecast" && "bg-accent font-medium")}
@@ -25,6 +26,7 @@ export async function PlaceNav({
         {t.nav.forecast}
       </Link>
       <Link
+        data-touch-target
         href={`${base}/outlook`}
         aria-current={current === "outlook" ? "page" : undefined}
         className={cn(link, current === "outlook" && "bg-accent font-medium")}
@@ -32,6 +34,7 @@ export async function PlaceNav({
         {t.nav.outlook}
       </Link>
       <Link
+        data-touch-target
         href={`${base}/history`}
         aria-current={current === "history" ? "page" : undefined}
         className={cn(link, current === "history" && "bg-accent font-medium")}

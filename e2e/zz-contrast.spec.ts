@@ -13,7 +13,11 @@ for (const scheme of ["light", "dark"] as const) {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
       await page.goto("/dashboard");
-      const { measured, failures } = await measureTextContrast(page, "header:has(#place-title)");
+      const { measured, failures } = await measureTextContrast(
+        page,
+        // Inside #main, so a copy still streaming in at the end of the body is not picked.
+        "#main header:has(#place-title)",
+      );
       expect(measured).toBeGreaterThan(10);
       expect(failures, failures.join("\n")).toEqual([]);
     });

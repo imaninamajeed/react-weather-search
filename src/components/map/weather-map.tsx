@@ -44,6 +44,10 @@ type Theme = keyof typeof STYLES;
 
 /** A place's pop-up opens a little off its point: close in the pin has stepped aside, so only the ring is there. */
 const PLACE_POPUP_OFFSET = 10;
+/** Space kept between a pop-up and the map's edge when the map slides to show all of it. */
+const POPUP_MARGIN = 12;
+/** Below this width the credits start folded behind their "i" (they are also written under the map). */
+const NARROW_MAP_PX = 640;
 
 /** How far a selected place is zoomed to: close enough that the pin gives way to its area. */
 const SELECT_ZOOM = 11;
@@ -215,6 +219,7 @@ function markerElement(place: MapPlace, handlers: PinHandlers): HTMLAnchorElemen
   const link = document.createElement("a");
   link.href = placeHref(place);
   link.dataset.placeKey = place.key;
+  link.setAttribute("data-touch-target", "");
   link.style.zIndex = home ? "2" : "1";
   link.className =
     "group flex flex-col items-center font-heading outline-none transition-[translate] hover:-translate-y-0.5 focus-visible:-translate-y-0.5 data-selected:-translate-y-0.5";
@@ -375,6 +380,7 @@ function popupContent(
 /** The pop-up's link as a pill, like the pin: it goes to the forecast without a full page load. */
 function pillLink(href: string, label: string, onOpen: (href: string) => void): HTMLAnchorElement {
   const link = forecastLink(href, label, onOpen);
+  link.setAttribute("data-touch-target", "");
   link.className =
     "mt-1 inline-flex items-center rounded-full border border-border px-3 py-1 text-xs font-medium transition-colors hover:bg-accent";
   return link;
@@ -524,6 +530,7 @@ export function WeatherMap({ places, radar, units, center, focused = false }: We
           el,
           ...(place ? [pillLink(placeHref(place), text.openForecast, open)] : []),
         );
+        keepInView();
       };
       popup = new maplibre.Popup({
         maxWidth: "280px",
@@ -537,6 +544,32 @@ export function WeatherMap({ places, radar, units, center, focused = false }: We
         .setLngLat([point.lng, point.lat])
         .setDOMContent(body)
         .addTo(current);
+      const shown = popup;
+      // The pop-up picked its side while it held a placeholder. Once the real content is in (or the
+      // map has finished flying to the place), pick again, and if it still runs past the map's
+      // edge, slide the map so all of it, link included, is in view. A pop-up that only follows
+      // the pointer is never slid: moving the pin from under the pointer would close it.
+      const keepInView = () => {
+        const settle = () => {
+          if (shown !== popup || !shown.isOpen()) return;
+          shown.setLngLat(shown.getLngLat());
+          if (place && !pinned) return;
+          const box = shown.getElement()?.getBoundingClientRect();
+          if (!box) return;
+          const frame = current.getContainer().getBoundingClientRect();
+          const over = (low: number, high: number, min: number, max: number) =>
+            low < min + POPUP_MARGIN
+              ? low - min - POPUP_MARGIN
+              : high > max - POPUP_MARGIN
+                ? high - max + POPUP_MARGIN
+                : 0;
+          const dx = over(box.left, box.right, frame.left, frame.right);
+          const dy = over(box.top, box.bottom, frame.top, frame.bottom);
+          if (dx || dy) current.panBy([dx, dy], { duration: 250 });
+        };
+        if (current.isMoving()) current.once("moveend", settle);
+        else settle();
+      };
       shownKey = place?.key ?? null;
       // Closing it (by hand, or by opening another) unmarks the pin and lets go of the pin's hold.
       popup.on("close", () => {
@@ -558,11 +591,12 @@ export function WeatherMap({ places, radar, units, center, focused = false }: We
           if (!response.ok) throw new Error(`Point weather failed (${response.status})`);
           return response.json() as Promise<PointWeather>;
         })
-        .then((data) =>
+        .then((data) => {
           body.replaceChildren(
             popupContent(data, units, live.current.locale, point.lat, point.lng, open, place),
-          ),
-        )
+          );
+          keepInView();
+        })
         .catch((error: unknown) => {
           if (error instanceof DOMException && error.name === "AbortError") return;
           note(text.failed);
@@ -587,6 +621,17 @@ export function WeatherMap({ places, radar, units, center, focused = false }: We
         });
         mapRef.current = map;
         map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
+        // MapLibre opens its compact credits until the map is first dragged. On a phone they cover
+        // the bottom of the map, where a pop-up and its link land, so there they start folded.
+        // (They are opened as the map loads, so they are folded once it has.)
+        const container = containerRef.current;
+        if (container.clientWidth < NARROW_MAP_PX) {
+          map.once("load", () => {
+            const credits = container.querySelector(".maplibregl-ctrl-attrib");
+            credits?.classList.remove("maplibregl-compact-show");
+            credits?.removeAttribute("open");
+          });
+        }
 
         const current = map;
         current.on("style.load", () => {
@@ -767,7 +812,7 @@ export function WeatherMap({ places, radar, units, center, focused = false }: We
   return (
     <div className="space-y-4 fit:flex fit:flex-col fit:gap-3 fit:space-y-0">
       <div
-        className="relative h-[calc(100svh-33rem)] min-h-96 overflow-hidden rounded-xl border border-border bg-muted lg:h-[calc(100svh-29rem)]"
+        className="relative h-[calc(100svh-29rem)] min-h-72 overflow-hidden rounded-xl border border-border bg-muted sm:h-[calc(100svh-33rem)] sm:min-h-96 lg:h-[calc(100svh-29rem)]"
         role="region"
         aria-label={t.map.region}
       >

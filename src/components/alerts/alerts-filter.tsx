@@ -30,6 +30,7 @@ export async function AlertsFilter({
       {options.map(({ href, label, active }) => (
         <Link
           key={href}
+          data-touch-target
           href={href}
           aria-current={active ? "page" : undefined}
           className={cn(
