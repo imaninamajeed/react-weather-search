@@ -22,9 +22,9 @@ for (const scheme of ["light", "dark"] as const) {
       for (const size of SIZES) {
         await page.setViewportSize(size);
         await page.goto(`/place/${SKY_LATITUDE},${index + 1}`);
-        const hero = "header:has(#place-title)";
-        // While the page streams in, the hero can be in the document twice for a moment.
-        await expect(page.locator(hero)).toHaveCount(1);
+        // Inside #main: while the page streams, React parks a second copy of the hero at the end
+        // of the body before swapping it in, and a bare "header" would match both.
+        const hero = "#main header:has(#place-title)";
         await expect(page.locator(hero)).toHaveAttribute("data-sky", scene.palette);
         const result = await measureTextContrast(page, hero);
         expect(result.measured, "the hero has text to measure").toBeGreaterThan(10);
