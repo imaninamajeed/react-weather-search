@@ -15,7 +15,7 @@ export async function SourceNote({ sources }: { sources: SourceStatus[] }) {
         .filter((s) => s.status === "ok")
         .map(label)
         .join(", ")}
-      .{" "}
+      . {text.note.localTimes}{" "}
       <Link
         href="/about#alerts"
         className="underline decoration-border underline-offset-4 hover:text-foreground"

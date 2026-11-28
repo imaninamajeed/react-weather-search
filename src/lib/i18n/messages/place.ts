@@ -87,7 +87,8 @@ export const place = defineMessages(
     },
     daily: {
       indicative: (from: number, to: number) =>
-        `Days ${from}–${to}: indicative only, see forecast confidence below`,
+        `Days ${from}–${to}: indicative only, see Forecast Confidence`,
+      notRated: "Confidence not rated this far ahead",
       chanceOfRain: "chance of rain",
       confidenceFor: (level: string) => `${level} confidence`,
       confidenceLegend: "Confidence",
@@ -304,7 +305,8 @@ export const place = defineMessages(
     },
     daily: {
       indicative: (from, to) =>
-        `Hari ${from}–${to}: sebagai petunjuk sahaja, lihat keyakinan ramalan di bawah`,
+        `Hari ${from}–${to}: sebagai petunjuk sahaja, lihat Keyakinan Ramalan`,
+      notRated: "Keyakinan tidak dinilai sejauh ini",
       chanceOfRain: "kemungkinan hujan",
       confidenceFor: (level) => `Keyakinan ${level}`,
       confidenceLegend: "Keyakinan",

@@ -30,7 +30,7 @@ export function SavedLayoutMenu() {
             aria-label={`${t.dashboard.view.layout}: ${columns}×${columns}`}
           >
             <IconLayoutGrid aria-hidden="true" />
-            {columns}×{columns}
+            {t.dashboard.view.layout}: {columns}×{columns}
             <IconChevronDown aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>

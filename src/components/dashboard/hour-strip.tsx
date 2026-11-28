@@ -64,8 +64,13 @@ export async function HourStrip({
       tabIndex={0}
     >
       {forecast.hourly.slice(0, hours).map((hour, index) => {
-        const weather = describeWeather(hour.weatherCode, hour.isDay, locale);
         const now = index === 0;
+        // "Now" is the observation, as in the hero above it; the hour's forecast can differ
+        // (drizzle forecast for an hour that is, at this moment, only overcast).
+        const { current } = forecast;
+        const weather = now
+          ? describeWeather(current.weatherCode, current.isDay, locale)
+          : describeWeather(hour.weatherCode, hour.isDay, locale);
         return (
           <li
             key={hour.time}
@@ -87,7 +92,7 @@ export async function HourStrip({
             <WeatherIcon name={weather.icon} className={compact ? "size-6" : "size-7"} />
             <span className="sr-only">{weather.label}</span>
             <span className={cn("text-base font-medium", compact && "text-sm")}>
-              {formatTemperature(hour.temperature, units)}
+              {formatTemperature(now ? current.temperature : hour.temperature, units)}
             </span>
             {/* A bare percentage reads as humidity or cloud; the drop and the hidden words say rain. */}
             <span

@@ -247,10 +247,18 @@ export function SearchCommand({
         onOpenChange={handleOpenChange}
         title={t.search.trigger}
         description={t.search.description}
+        // On a phone the palette sits at the top, clear of the on-screen keyboard.
+        className="max-sm:top-3"
       >
         {/* Results come from the server, so cmdk's own filtering is turned off. */}
         <Command shouldFilter={false}>
-          <CommandInput value={input} onValueChange={setInput} placeholder={t.search.placeholder} />
+          <CommandInput
+            value={input}
+            onValueChange={setInput}
+            placeholder={t.search.placeholder}
+            // 16px on a phone: iOS zooms the page when a smaller field takes focus.
+            className="max-sm:text-base"
+          />
           {/* Outside the listbox: a listbox may only contain options and groups. */}
           <p
             role="status"
@@ -328,6 +336,17 @@ export function SearchCommand({
               </CommandGroup>
             )}
           </CommandList>
+          {/* A phone has no Escape key, and the backdrop is not an obvious way out. */}
+          <div className="border-t border-border p-1 sm:hidden">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-full"
+              onClick={() => handleOpenChange(false)}
+            >
+              {t.common.close}
+            </Button>
+          </div>
         </Command>
       </CommandDialog>
     </>

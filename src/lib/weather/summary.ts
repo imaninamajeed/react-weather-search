@@ -2,11 +2,13 @@ import { formatHour, formatHourRange } from "@/lib/format";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { getMessages } from "@/lib/i18n/messages";
 import { formatSpeed } from "@/lib/units";
-import { isSnowCode, isThunderstorm } from "./codes";
+import { isPrecipitation, isSnowCode, isThunderstorm } from "./codes";
 import type { Forecast, HourlyPoint, Units } from "./types";
 
 const HORIZON_HOURS = 24;
 const GUST_NOTICE_KMH = 50;
+/** Rain in an hour that counts as rain falling (the same line a wet hour is drawn at). */
+const MEASURABLE_MM = 0.5;
 
 /** Describes how it feels using apparent temperature, which already accounts for humidity and wind. */
 export function describeFeel(
@@ -83,7 +85,15 @@ export function summarizeToday(
     if (run.start === 0 && run.end === horizon.length - 1) {
       sentences.push(summary.continuing(kind));
     } else if (run.start === 0) {
-      sentences.push(summary.easing(kind, range.split("–").pop() ?? range));
+      // "Now" only when it is: the observation says so, or this hour has measurable rain. An hour
+      // that is wet by its odds alone, under a sky reported as dry, is "likely", so the sentence
+      // never contradicts the condition written beside it.
+      const falling =
+        isPrecipitation(current.weatherCode) ||
+        current.precipitation > 0 ||
+        run.hours[0].precipitation >= MEASURABLE_MM;
+      const until = range.split("–").pop() ?? range;
+      sentences.push(falling ? summary.easing(kind, until) : summary.likelyUntil(kind, until));
     } else {
       const day =
         first.slice(0, 10) === current.time.slice(0, 10) ? dayNames.today : dayNames.tomorrow;

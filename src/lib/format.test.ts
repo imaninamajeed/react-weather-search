@@ -13,8 +13,8 @@ import {
 // printed as-is, never shifted into the server's or viewer's timezone.
 describe("format", () => {
   it("prints wall-clock times without timezone shifts", () => {
-    expect(formatWeekdayClock("2026-10-27T00:45")).toBe("Tuesday 00:45");
-    expect(formatWeekdayClock("2026-10-27T23:59")).toBe("Tuesday 23:59");
+    expect(formatWeekdayClock("2026-10-27T00:45")).toBe("Tuesday 12:45 AM");
+    expect(formatWeekdayClock("2026-10-27T23:59")).toBe("Tuesday 11:59 PM");
     expect(formatHour("2026-10-27T15:00")).toBe("3 PM");
     expect(formatTime("2026-10-27T06:12")).toBe("6:12 AM");
   });
