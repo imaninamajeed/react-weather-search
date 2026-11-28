@@ -12,7 +12,7 @@ import { getForecast } from "@/lib/open-meteo/forecast";
 import type { Place } from "@/lib/places";
 import { getI18n } from "@/lib/i18n/server";
 import { getPreferences } from "@/lib/preferences";
-import { homePlace } from "@/lib/preferences-core";
+import { hasChosenHome, homePlace } from "@/lib/preferences-core";
 import type { Units } from "@/lib/weather/types";
 import { AddPlaceTile } from "./add-place-tile";
 import { AlertsOverview } from "./alerts-overview";
@@ -22,13 +22,14 @@ import { PlacesGrid } from "./places-grid";
 
 // getForecast is cached, so the hero, the insights and the chart share one upstream call while
 // each streams in (and can fail) on its own.
-async function Hero({ place, units }: { place: Place; units: Units }) {
+async function Hero({ place, units, example }: { place: Place; units: Units; example: boolean }) {
   const forecast = await getForecast(place.latitude, place.longitude);
   return (
     <DashboardHero
       place={{ ...place, timezone: place.timezone ?? forecast.timezone }}
       forecast={forecast}
       units={units}
+      example={example}
     />
   );
 }
@@ -97,7 +98,7 @@ export async function Dashboard({ searchParams }: { searchParams: Promise<{ mana
       <div className="rise" style={rise(1)}>
         <SectionBoundary title={text.homeForecast}>
           <Suspense fallback={<HeroSkeleton />}>
-            <Hero place={home} units={units} />
+            <Hero place={home} units={units} example={!hasChosenHome(preferences)} />
           </Suspense>
         </SectionBoundary>
       </div>

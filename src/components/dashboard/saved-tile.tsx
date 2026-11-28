@@ -38,7 +38,9 @@ export async function SavedTile({
   const degrees = current ? Math.round(convertTemperature(current.temperature, units)) : 0;
 
   return (
-    <div className="group/row relative aspect-square">
+    // Square from sm up. Two across on a phone, a square is too short for the name, the reading and
+    // the high and low, so there it is taller.
+    <div className="group/row relative aspect-[3/4] sm:aspect-square">
       <TileFlip
         label={t.dashboard.week.details(place.name)}
         title={place.name}
@@ -70,7 +72,7 @@ export async function SavedTile({
                     </span>
                   </p>
                 </div>
-                <div className="flex items-end justify-between gap-2">
+                <div className="flex items-end justify-between gap-2 max-sm:flex-col max-sm:items-start max-sm:gap-1">
                   <div className="min-w-0">
                     <p className="truncate text-sm">{weather.label}</p>
                     <p className="tnum text-xs text-muted-foreground">

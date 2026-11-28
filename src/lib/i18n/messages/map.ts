@@ -4,7 +4,7 @@ import { defineMessages } from "../define";
 export const map = defineMessages(
   {
     label: "Live Radar",
-    lead: "Rain radar for the last two hours, with the locations you follow. Click anywhere for the weather at that spot.",
+    lead: "Rain radar for the last two hours, with the locations you follow. Tap or click anywhere for the weather at that spot.",
     backToPlace: (name: string) => `${name} forecast`,
     center: "Center the Map",
     banner: {
@@ -41,6 +41,7 @@ export const map = defineMessages(
     },
     region:
       "Weather map. Saved locations are links; click anywhere else for the weather at that spot.",
+    twoFingers: "Use two fingers to move the map",
     mapFailed:
       "The map couldn't load. This usually means your browser has WebGL turned off, or the map provider is unreachable. Your locations are still available from the dashboard.",
     radar: {
@@ -65,7 +66,7 @@ export const map = defineMessages(
   },
   {
     label: "Radar Langsung",
-    lead: "Radar hujan untuk dua jam lalu, bersama lokasi yang anda ikuti. Klik di mana-mana untuk melihat cuaca di tempat itu.",
+    lead: "Radar hujan untuk dua jam lalu, bersama lokasi yang anda ikuti. Ketik atau klik di mana-mana untuk melihat cuaca di tempat itu.",
     backToPlace: (name) => `Ramalan ${name}`,
     center: "Pusatkan Peta",
     banner: {
@@ -103,6 +104,7 @@ export const map = defineMessages(
     },
     region:
       "Peta cuaca. Lokasi tersimpan ialah pautan; klik di mana-mana lagi untuk melihat cuaca di tempat itu.",
+    twoFingers: "Gunakan dua jari untuk menggerakkan peta",
     mapFailed:
       "Peta tidak dapat dimuatkan. Ini biasanya bermakna WebGL dimatikan pada pelayar anda, atau pembekal peta tidak dapat dicapai. Lokasi anda masih boleh diakses daripada papan pemuka.",
     radar: {

@@ -21,7 +21,7 @@ export const dashboard = defineMessages(
     onboarding: {
       title: "Nothing Saved Yet",
       before:
-        "Subang Jaya stays as your home until you choose another. Search for a city and press",
+        "Subang Jaya is shown as an example until you choose your own home. Search for a city and press",
       save: "Save",
       after:
         "to track it here, with a week-ahead comparison across all your locations. Everything is stored on this device, so there's no account to create.",
@@ -29,6 +29,7 @@ export const dashboard = defineMessages(
     },
     hero: {
       home: "Home",
+      example: "Example",
       localTime: (clock: string, offset: string) => `${clock} · local time (${offset})`,
       fullForecast: "Full Forecast",
       outlook: "14-Day Outlook",
@@ -84,7 +85,7 @@ export const dashboard = defineMessages(
       weekAhead: "7-Day Outlook",
       weekTable: "The week-ahead table",
       otherLocations: "other locations",
-      note: "Each day shows the high, the low and the chance of rain. Drag a card, or use its menu, to change the order.",
+      note: "Drag a card, or use its menu, to change the order.",
     },
     banner: {
       label: "Saved Locations",
@@ -93,6 +94,8 @@ export const dashboard = defineMessages(
       following: (count: number) => `${count} saved`,
       leadNone: "Search for a city to follow it and compare the week ahead.",
       lead: (home: string) => `Home is ${home}. Conditions now and the week ahead, side by side.`,
+      leadExample: (example: string) =>
+        `No home chosen yet, so ${example} is shown as an example. Open a location and press Set as Home.`,
     },
     week: {
       tableLabel: "7-Day Outlook Table",
@@ -164,7 +167,7 @@ export const dashboard = defineMessages(
     onboarding: {
       title: "Belum Ada yang Disimpan",
       before:
-        "Subang Jaya kekal sebagai rumah anda sehingga anda memilih yang lain. Cari sebuah bandar dan tekan",
+        "Subang Jaya ditunjukkan sebagai contoh sehingga anda memilih rumah anda sendiri. Cari sebuah bandar dan tekan",
       save: "Simpan",
       after:
         "untuk menjejakinya di sini, dengan perbandingan seminggu ke hadapan merentasi semua lokasi anda. Semuanya disimpan pada peranti ini, jadi tiada akaun yang perlu dicipta.",
@@ -172,6 +175,7 @@ export const dashboard = defineMessages(
     },
     hero: {
       home: "Rumah",
+      example: "Contoh",
       localTime: (clock, offset) => `${clock} · waktu tempatan (${offset})`,
       fullForecast: "Ramalan Penuh",
       outlook: "Tinjauan 14 Hari",
@@ -228,7 +232,7 @@ export const dashboard = defineMessages(
       weekAhead: "Ramalan 7 Hari",
       weekTable: "Jadual seminggu ke hadapan",
       otherLocations: "lokasi lain",
-      note: "Setiap hari menunjukkan suhu tertinggi, terendah dan kemungkinan hujan. Seret kad, atau guna menunya, untuk menukar susunan.",
+      note: "Seret kad, atau guna menunya, untuk menukar susunan.",
     },
     banner: {
       label: "Lokasi Tersimpan",
@@ -237,6 +241,8 @@ export const dashboard = defineMessages(
       following: (count) => `${count} disimpan`,
       leadNone: "Cari sebuah bandar untuk mengikutinya dan bandingkan cuaca seminggu ke hadapan.",
       lead: (home) => `Rumah ialah ${home}. Keadaan kini dan seminggu ke hadapan, bersebelahan.`,
+      leadExample: (example) =>
+        `Rumah belum dipilih, jadi ${example} ditunjukkan sebagai contoh. Buka sebuah lokasi dan tekan Jadikan Rumah.`,
     },
     week: {
       tableLabel: "Jadual Ramalan 7 Hari",

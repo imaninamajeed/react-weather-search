@@ -72,6 +72,13 @@ export function homePlace(preferences: Preferences): Place {
 }
 
 /**
+ * True once a home has been chosen. Until then `homePlace` is only the default city, shown as an
+ * example of a forecast, and must not be labelled as the visitor's home.
+ */
+export const hasChosenHome = (preferences: Preferences) =>
+  preferences.places.some((place) => place.key === preferences.homeKey);
+
+/**
  * The same preferences with the home location first in the list: home is always the top row,
  * wherever it was saved. Order is otherwise the user's; this only lifts home out of it.
  */

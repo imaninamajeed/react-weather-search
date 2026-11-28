@@ -31,7 +31,8 @@ export function PageBanner({
   palette: SkyPalette;
   aside?: ReactNode;
   /**
-   * Below `sm`, show only the label and headline (the lead and the aside wait for a wider screen).
+   * Below `sm`, show only the label and headline (the lead waits for a wider screen, as the aside
+   * always does).
    * For a page whose content needs the whole first screen of a phone, as the map and its scrubber do.
    */
   compactOnPhone?: boolean;
@@ -58,7 +59,8 @@ export function PageBanner({
           </p>
           {children}
         </div>
-        {aside && compactOnPhone ? <div className="max-sm:hidden">{aside}</div> : aside}
+        {/* Figures repeat or decorate the headline, so a phone goes without them. */}
+        {aside && <div className="max-sm:hidden">{aside}</div>}
       </div>
     </SkyPanel>
   );

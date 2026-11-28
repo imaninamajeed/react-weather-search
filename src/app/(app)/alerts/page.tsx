@@ -4,7 +4,7 @@ import { AlertsView } from "@/components/alerts/alerts-view";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/lib/i18n/text";
 import { getPreferences } from "@/lib/preferences";
-import { homePlace } from "@/lib/preferences-core";
+import { hasChosenHome, homePlace } from "@/lib/preferences-core";
 
 export const metadata: Metadata = {
   title: "Alerts",
@@ -19,7 +19,8 @@ async function AlertsContent({ searchParams }: Pick<PageProps<"/alerts">, "searc
   return (
     <AlertsView
       places={places}
-      homeKey={home.key}
+      // Until a home is chosen the first place is the default city: an example, not marked as home.
+      homeKey={hasChosenHome(preferences) ? home.key : ""}
       units={preferences.units}
       officialOnly={params.show === "official"}
     />

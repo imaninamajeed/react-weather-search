@@ -618,6 +618,10 @@ export function WeatherMap({ places, radar, units, center, focused = false }: We
           zoom: focused || places.length <= 1 ? 6 : 3,
           attributionControl: { compact: true },
           fadeDuration: 0,
+          // On a touch screen one finger scrolls the page and two move the map; otherwise a map this
+          // tall traps the scroll. MapLibre says so on the map when one finger tries to pan it.
+          cooperativeGestures: window.matchMedia("(pointer: coarse)").matches,
+          locale: { "CooperativeGesturesHandler.MobileHelpText": live.current.t.map.twoFingers },
         });
         mapRef.current = map;
         map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");

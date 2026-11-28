@@ -10,6 +10,7 @@ export const alerts = defineMessages(
     },
     note: {
       checked: "Checked:",
+      localTimes: "Times are local to each location.",
       howAlertsWork: "How Alerts Work",
       couldntReach: (sources: string) =>
         `Couldn't reach ${sources}, so official warnings may be missing.`,
@@ -87,6 +88,7 @@ export const alerts = defineMessages(
     },
     note: {
       checked: "Disemak:",
+      localTimes: "Waktu adalah waktu tempatan setiap lokasi.",
       howAlertsWork: "Cara Makluman Berfungsi",
       couldntReach: (sources) =>
         `Tidak dapat menghubungi ${sources}, jadi amaran rasmi mungkin tiada.`,

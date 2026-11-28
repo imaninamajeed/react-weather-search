@@ -77,7 +77,9 @@ export async function DailyList({
                   <p className="text-sm font-medium">
                     {index === 0 ? t.common.today : formatWeekday(day.date, "short", locale)}
                   </p>
-                  <p className="label-caps hidden @lg/daily:block">
+                  {/* The full list runs two weeks, so each weekday appears twice: there the date
+                      always shows. A three-day teaser keeps it for wide cards only. */}
+                  <p className={cn("label-caps", limit !== undefined && "hidden @lg/daily:block")}>
                     {formatDayMonth(day.date, locale)}
                   </p>
                 </div>
@@ -143,8 +145,9 @@ export async function DailyList({
                         </span>
                       </>
                     ) : (
-                      <span aria-hidden="true" className="text-muted-foreground">
-                        –
+                      <span className="text-muted-foreground" title={t.place.daily.notRated}>
+                        <span aria-hidden="true">–</span>
+                        <span className="sr-only">{t.place.daily.notRated}</span>
                       </span>
                     )}
                   </p>

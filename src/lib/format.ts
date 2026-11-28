@@ -61,11 +61,10 @@ export function formatTime(iso: string, locale: Locale = DEFAULT_LOCALE): string
   return format(iso, { hour: "numeric", minute: "2-digit", hour12: true }, locale);
 }
 
-/** "Tuesday 14:05" – used for the "local time" line in the hero. */
+/** "Tuesday 2:05 PM" – used for the "local time" line in the hero; the same clock as every other time shown. */
 export function formatWeekdayClock(iso: string, locale: Locale = DEFAULT_LOCALE): string {
   const weekday = format(iso, { weekday: "long" }, locale);
-  const clock = format(iso, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }, locale);
-  return `${weekday} ${clock}`;
+  return `${weekday} ${formatTime(iso, locale)}`;
 }
 
 /** "12h 05m" */

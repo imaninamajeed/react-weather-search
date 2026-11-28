@@ -1,7 +1,7 @@
 import { BannerFigures, PageBanner } from "@/components/shared/page-banner";
 import { getI18n } from "@/lib/i18n/server";
 import { getPreferences } from "@/lib/preferences";
-import { homePlace } from "@/lib/preferences-core";
+import { hasChosenHome, homePlace } from "@/lib/preferences-core";
 
 /**
  * The Locations page's banner (see PageBanner), in the Alerts page's style: a small label, a short
@@ -23,7 +23,13 @@ export async function PlacesBanner() {
       id="places-banner"
       label={text.label}
       title={none ? text.none : text.following(places.length)}
-      lead={none ? text.leadNone : text.lead(home.name)}
+      lead={
+        none
+          ? text.leadNone
+          : hasChosenHome(preferences)
+            ? text.lead(home.name)
+            : text.leadExample(home.name)
+      }
       palette="golden"
       aside={
         countries.size > 0 ? (

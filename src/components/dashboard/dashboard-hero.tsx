@@ -1,4 +1,10 @@
-import { IconArrowRight, IconCalendarWeek, IconHome, IconRadar } from "@tabler/icons-react";
+import {
+  IconArrowRight,
+  IconCalendarWeek,
+  IconHome,
+  IconMapPin,
+  IconRadar,
+} from "@tabler/icons-react";
 import Link from "next/link";
 import { sceneFor, SkyPanel } from "@/components/shared/sky-panel";
 import { WeatherIcon } from "@/components/shared/weather-icon";
@@ -24,10 +30,13 @@ export async function DashboardHero({
   place,
   forecast,
   units,
+  example = false,
 }: {
   place: Place;
   forecast: Forecast;
   units: Units;
+  /** No home chosen yet: this is the default city, badged "Example", not "Home". */
+  example?: boolean;
 }) {
   const { locale, t } = await getI18n();
   const { current } = forecast;
@@ -46,8 +55,8 @@ export async function DashboardHero({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <Badge variant="secondary">
-              <IconHome aria-hidden="true" />
-              {t.dashboard.hero.home}
+              {example ? <IconMapPin aria-hidden="true" /> : <IconHome aria-hidden="true" />}
+              {example ? t.dashboard.hero.example : t.dashboard.hero.home}
             </Badge>
             <p className="label-caps">{localTimeLine}</p>
           </div>

@@ -3,6 +3,7 @@ import {
   IconCloudRain,
   IconDroplet,
   IconHome,
+  IconMapPin,
   IconTemperature,
   IconWind,
 } from "@tabler/icons-react";
@@ -37,9 +38,12 @@ export async function HomeCard({
   place,
   units,
   manage,
+  example = false,
 }: {
   place: Place;
   units: Units;
+  /** No home chosen yet: this is the default city, badged "Example", not "Home". */
+  example?: boolean;
   manage?: { isFirst: boolean; isLast: boolean };
 }) {
   const [{ forecast, alerts }, { locale, t }] = await Promise.all([loadPlace(place), getI18n()]);
@@ -60,8 +64,8 @@ export async function HomeCard({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <Badge variant="secondary">
-              <IconHome aria-hidden="true" />
-              {t.dashboard.hero.home}
+              {example ? <IconMapPin aria-hidden="true" /> : <IconHome aria-hidden="true" />}
+              {example ? t.dashboard.hero.example : t.dashboard.hero.home}
             </Badge>
             {current && forecast && (
               <p className="label-caps">

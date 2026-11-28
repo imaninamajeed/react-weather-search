@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { SectionBoundary } from "@/components/shared/section-boundary";
+import { SectionCard } from "@/components/shared/section-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getI18n } from "@/lib/i18n/server";
 import { getPreferences } from "@/lib/preferences";
@@ -10,6 +12,7 @@ import { PlacesTabs } from "./places-tabs";
 import { SavedGrid } from "./saved-grid";
 import { SavedLayoutMenu } from "./saved-layout-menu";
 import { SavedTile } from "./saved-tile";
+import { WeekAheadTable } from "./week-ahead-table";
 
 /**
  * The locations you follow, as two tabs in the Alerts page's calm layout: Home, a hero card for the one
@@ -40,6 +43,7 @@ export async function PlacesView() {
             place={home}
             units={units}
             manage={homeSaved ? { isFirst: true, isLast: true } : undefined}
+            example={!homeSaved}
           />
         </Suspense>
       }
@@ -73,6 +77,21 @@ export async function PlacesView() {
                 ),
               }))}
             />
+            {/* The comparison the banner promises, in plain sight: the tiles keep theirs behind a
+                hover or a tap, which nobody finds unprompted. */}
+            <SectionCard id="week-ahead" title={text.weekAhead}>
+              <SectionBoundary title={text.weekAhead}>
+                <Suspense
+                  fallback={<Skeleton aria-hidden="true" className="h-48 w-full rounded-2xl" />}
+                >
+                  <WeekAheadTable
+                    places={[home, ...others]}
+                    units={units}
+                    homeKey={homeSaved ? home.key : ""}
+                  />
+                </Suspense>
+              </SectionBoundary>
+            </SectionCard>
             <p className="px-1 text-xs text-muted-foreground">{text.note}</p>
           </div>
         )

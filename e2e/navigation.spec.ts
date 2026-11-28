@@ -169,11 +169,14 @@ test.describe("mobile", () => {
   }) => {
     await page.goto("/dashboard");
     const tabs = page.getByRole("navigation", { name: "Main" });
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-
-    const content = await page.locator("main").boundingBox();
-    const bar = await tabs.boundingBox();
-    expect(content!.y + content!.height).toBeLessThanOrEqual(bar!.y + 1);
+    // The dashboard streams in, so the page can still grow after a scroll to its end (on a slow
+    // runner the first scroll lands mid-page). Scroll and check again until it has settled.
+    await expect(async () => {
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      const content = await page.locator("main").boundingBox();
+      const bar = await tabs.boundingBox();
+      expect(content!.y + content!.height).toBeLessThanOrEqual(bar!.y + 1);
+    }).toPass({ timeout: 15_000 });
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

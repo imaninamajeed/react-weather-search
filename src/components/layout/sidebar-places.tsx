@@ -4,7 +4,7 @@ import { highestSeverity } from "@/lib/alerts/describe";
 import { getForecast } from "@/lib/open-meteo/forecast";
 import { placeHref } from "@/lib/places";
 import { getPreferences } from "@/lib/preferences";
-import { homePlace } from "@/lib/preferences-core";
+import { hasChosenHome, homePlace } from "@/lib/preferences-core";
 import { formatTemperature } from "@/lib/units";
 import { describeWeather } from "@/lib/weather/codes";
 import { SidebarGroup, SidebarMenu, SidebarMenuItem } from "@/components/ui/sidebar";
@@ -18,6 +18,7 @@ import { ActiveSidebarPlaces, SidebarPlacesView, type PlaceRow } from "./sidebar
 async function Places() {
   const preferences = await getPreferences();
   const home = homePlace(preferences);
+  const chosen = hasChosenHome(preferences);
   const places = [home, ...preferences.places.filter((place) => place.key !== home.key)];
 
   const rows: PlaceRow[] = await Promise.all(
@@ -26,7 +27,8 @@ async function Places() {
         key: place.key,
         name: place.name,
         href: placeHref(place),
-        home: place.key === home.key,
+        // Until a home is chosen the first row is the default city, an example, with no home mark.
+        home: chosen && place.key === home.key,
       };
       try {
         const forecast = await getForecast(place.latitude, place.longitude);

@@ -61,9 +61,7 @@ export function Tile({
       </p>
       {children}
       {caption && (
-        <p className="mt-3 text-sm text-muted-foreground fit:mt-2 fit:line-clamp-2 fit:text-xs">
-          {caption}
-        </p>
+        <p className="mt-3 text-sm text-muted-foreground fit:mt-2 fit:text-xs">{caption}</p>
       )}
     </div>
   );

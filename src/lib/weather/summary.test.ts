@@ -89,6 +89,15 @@ describe("summarizeToday", () => {
     expect(summarizeToday(forecast, "metric")).toContain("Rain now, easing around 11 AM.");
   });
 
+  it("says likely, not now, when the first hours are wet by their odds but nothing is falling", () => {
+    const forecast = withHours({
+      0: { precipitationProbability: 60 },
+      1: { precipitationProbability: 60 },
+    });
+    forecast.current = { ...forecast.current, weatherCode: 3, precipitation: 0 };
+    expect(summarizeToday(forecast, "metric")).toContain("Rain likely until around 10 AM.");
+  });
+
   it("handles rain through the whole horizon", () => {
     const wet = Object.fromEntries(Array.from({ length: 24 }, (_, i) => [i, { precipitation: 1 }]));
     expect(summarizeToday(withHours(wet), "metric")).toContain(

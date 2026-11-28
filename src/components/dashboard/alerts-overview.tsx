@@ -137,7 +137,14 @@ export async function AlertsOverview({
               : "bg-advisory/15 ring-advisory/50",
           )}
         >
-          <CardContent className="grid items-center gap-x-4 gap-y-2 py-2 pr-12 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
+          {/* On a phone, advisories alone are one line (how many, and the way to them), so the
+              forecast below stays on the first screen; a warning keeps its chips. */}
+          <CardContent
+            className={cn(
+              "grid items-center gap-x-4 gap-y-2 py-2 pr-12 lg:grid-cols-[auto_minmax(0,1fr)_auto]",
+              !hasWarning && "max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-2",
+            )}
+          >
             {/* How serious, and how many. */}
             <div className="flex min-w-0 items-center gap-3">
               <span
@@ -161,7 +168,12 @@ export async function AlertsOverview({
             </div>
 
             {/* What and where: each a link to its place. When it ends is in the tooltip. */}
-            <ul className="flex flex-wrap items-center gap-2 lg:flex-nowrap">
+            <ul
+              className={cn(
+                "flex flex-wrap items-center gap-2 lg:flex-nowrap",
+                !hasWarning && "max-sm:hidden",
+              )}
+            >
               {shown.map(({ alert, place, now }) => {
                 const description = describeAlert(alert, units, now, locale);
                 const isWarning = alert.severity === "warning";
