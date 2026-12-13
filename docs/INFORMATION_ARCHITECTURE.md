@@ -10,7 +10,7 @@ to. Otherwise it belongs inside the page where the decision it informs is made.*
 | ---------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------- | --------------------------------------- |
 | `/dashboard`           | Dashboard: alerts summary and the home forecast                                                          | Dashboard                   | Dashboard                               |
 | `/places`              | Manage places: add, reorder, remove, set home; week-ahead comparison                                     | Places                      | Dashboard › Places                      |
-| `/alerts`              | Every alert across every place, filterable to official warnings                                          | Alerts                      | Dashboard › Alerts                      |
+| `/alerts`              | Every alert across every place, under tabs (all, warnings, advisories, official)                         | Alerts                      | Dashboard › Alerts                      |
 | `/map`                 | Radar and a map of your places                                                                           | Map                         | Dashboard › Radar map                   |
 | `/place/[key]`         | Forecast: now, alerts, next 48 hours, a three-day teaser, readings                                       | Sidebar places              | Dashboard › Places › _Place_ › Forecast |
 | `/place/[key]/outlook` | 14-day outlook with per-day model confidence                                                             | Place toggles               | … › Outlook                             |
@@ -43,7 +43,7 @@ Search and settings are not pages: they are available from the sidebar (or the p
   current weather and an alert marker, and a "+" that opens search). It is the app's one place switcher: choosing a place keeps the view you are on
   (Forecast, Outlook or Climate). It collapses to an icon rail (⌘B, the header's toggle, or the
   rail's edge) and remembers that. A phone has no sidebar: a bottom tab bar holds the four
-  destinations, the Locations tab lists your places, and About is in search.
+  destinations and About as a fifth tab, and the Locations tab lists your places.
 - **The header** is the same at every size: the sidebar toggle, the breadcrumb (where you are; its
   place crumb is a dropdown to switch place), and the app toolbar: search, units (a toggle group),
   theme (a menu of light, dark and "Auto (Time)", the default, which is light from sunrise to sunset at home) and install. On a phone the brand joins it and the
@@ -51,16 +51,18 @@ Search and settings are not pages: they are available from the sidebar (or the p
   levels into an ellipsis menu on a phone.
 - **Breadcrumbs** are rendered by a parallel route slot (`app/@crumbs`) so each page defines its own
   trail without the layout knowing about it.
-- **Place tabs** (Forecast · Outlook · Climate) switch views of one place. They are links, not client
+- **Place tabs** (Forecast, Outlook, Climate) switch views of one place. They are links, not client
   state, so each view has its own URL. Radar opened from a place links back to that place's forecast.
 - **Search is a command palette** (⌘K, "/" or any search button), mounted once in the layout. Before you
   type it offers the places you follow, recent searches, "use my location", the app's pages and the
   theme; once you type it searches cities (and still matches page names).
 - **Every empty or failed state** (not found, offline, error) uses one layout and always offers a next
   step: search, retry, or back to the dashboard.
-- **Pages scroll.** Nothing locks the page to the viewport. From xl wide and 740px tall some pages use a
-  denser multi-column layout (the `fit` variant in `globals.css`), but they still scroll. The dashboard
-  is the one page sized to a screen: the alerts banner, then home, whose hero takes the height that is
+- **Pages scroll, except two.** From xl wide and 740px tall some pages use a denser multi-column
+  layout (the `fit` variant in `globals.css`), but they still scroll. Alerts is held to the screen
+  (`data-screen` on its `main`, see the app layout): its head (a small heading, then the tabs on their own row; the sky banner only when nothing is active) and source note stay put and
+  the list of alerts scrolls between them, so any number of alerts fits; only a window too short to
+  leave the list a useful height scrolls the page. The dashboard is sized to a screen by its content: the alerts banner, then home, whose hero takes the height that is
   left and shows the next hours (24 on a wide screen, six on a phone). That is all of it at every
   width: the other places you follow are in the sidebar and on `/places`, and the banner names any
   that needs attention. Only a prompt can follow the hero: the first-run one, or the nudge to follow a

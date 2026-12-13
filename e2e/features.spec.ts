@@ -9,7 +9,7 @@ test.describe("alerts", () => {
     const alerts = page.getByRole("region", { name: "Alerts" });
 
     await expect(alerts.getByText("Thunderstorms Warning")).toBeVisible();
-    await expect(alerts.getByText(/Official · MET Malaysia/)).toBeVisible();
+    await expect(alerts.getByText(/Official: MET Malaysia/)).toBeVisible();
     await expect(alerts.getByText("Forecast Signal").first()).toBeVisible();
     await expect(alerts.getByText("Checked: Forecast signals, MET Malaysia.")).toBeVisible();
 
@@ -83,7 +83,7 @@ test.describe("alerts", () => {
     await expect(page.getByRole("link", { name: "All Alerts (4)" })).toBeVisible();
   });
 
-  test("the alerts page lists everything by place and can show official warnings only", async ({
+  test("the alerts page lists everything by place, under tabs that narrow it", async ({
     page,
     context,
     baseURL,
@@ -93,19 +93,78 @@ test.describe("alerts", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Alerts" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Subang Jaya" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Tokyo" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "All Alerts (3)" })).toHaveAttribute(
+    // With alerts to list there is no sky banner: the tabs carry the counts.
+    await expect(page.locator("main section[data-sky]")).toHaveCount(0);
+    const tabs = page.getByRole("navigation", { name: "Filter Alerts" });
+    await expect(tabs.getByRole("link")).toHaveText([
+      "All (3)",
+      "Warnings (1)",
+      "Advisories (2)",
+      "Official (1)",
+    ]);
+    await expect(tabs.getByRole("link", { name: "All (3)" })).toHaveAttribute(
       "aria-current",
       "page",
     );
 
-    await page.getByRole("link", { name: "Official Warnings (1)" }).click();
-    await expect(page).toHaveURL(/\?show=official$/);
-    // Tokyo has only a forecast signal, so it drops out; Subang Jaya keeps its official warning.
+    await tabs.getByRole("link", { name: "Warnings (1)" }).click();
+    await expect(page).toHaveURL(/\?show=warnings$/);
+    // Tokyo has only an advisory, so it drops out; Subang Jaya keeps its official warning, which
+    // still says who issued it.
     await expect(page.getByRole("heading", { level: 2, name: "Subang Jaya" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Tokyo" })).toHaveCount(0);
     await expect(page.getByText("Thunderstorms Warning")).toBeVisible();
+    await expect(page.getByText(/Official: MET Malaysia/)).toBeVisible();
     await expect(page.getByText("Checked: Forecast signals, MET Malaysia.")).toBeVisible();
+
+    await tabs.getByRole("link", { name: "Advisories (2)" }).click();
+    await expect(page).toHaveURL(/\?show=advisories$/);
+    await expect(page.getByRole("heading", { level: 2, name: "Tokyo" })).toBeVisible();
+    await expect(page.getByText("Thunderstorms Warning")).toHaveCount(0);
+
+    // Each location's card folds away and comes back with the button in its header.
+    await page.goto("/alerts");
+    await page.getByRole("button", { name: "Collapse Subang Jaya" }).click();
+    await expect(page.getByText("Thunderstorms Warning")).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 2, name: "Subang Jaya" })).toBeVisible();
+    await page.getByRole("button", { name: "Expand Subang Jaya" }).click();
+    await expect(page.getByText("Thunderstorms Warning")).toBeVisible();
+
+    // Official narrows to what a national weather service issued: Tokyo's forecast signal goes.
+    await tabs.getByRole("link", { name: "Official (1)" }).click();
+    await expect(page).toHaveURL(/\?show=official$/);
+    await expect(page.getByText("Thunderstorms Warning")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Tokyo" })).toHaveCount(0);
+    await expect(page.getByText("Forecast Signal")).toHaveCount(0);
   });
+
+  for (const viewport of [
+    { width: 1366, height: 768 },
+    { width: 390, height: 844 },
+  ]) {
+    test(`the alerts page is one screen at ${viewport.width}px: the list scrolls, the page does not`, async ({
+      page,
+      context,
+      baseURL,
+    }) => {
+      await seedPlaces(context, baseURL!);
+      await page.setViewportSize(viewport);
+      await page.goto("/alerts");
+      const list = page.getByRole("region", { name: "By Location" });
+      await expect(list.getByRole("heading", { level: 2, name: "Tokyo" })).toBeAttached();
+      // The heading, the tabs and the note of what was checked stay on screen…
+      await expect(page.getByRole("heading", { level: 1, name: "Alerts" })).toBeInViewport();
+      await expect(page.getByRole("link", { name: "All (3)" })).toBeInViewport();
+      await expect(page.getByText("Checked: Forecast signals, MET Malaysia.")).toBeInViewport();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight),
+      ).toBeLessThanOrEqual(0);
+      // …and whatever doesn't fit is reached by scrolling the list, by touch, wheel or keyboard.
+      await expect(list).toHaveAttribute("tabindex", "0");
+      await list.evaluate((element) => element.scrollTo(0, element.scrollHeight));
+      await expect(list.getByRole("heading", { level: 2, name: "Tokyo" })).toBeInViewport();
+    });
+  }
 
   test("places with no matching warning say so", async ({ page }) => {
     await page.goto("/place/1850147-tokyo");

@@ -22,11 +22,8 @@ interface AlertItemProps {
   place?: { name: string; href: string };
 }
 
-const dot = (
-  <span aria-hidden="true" className="text-border">
-    ·
-  </span>
-);
+/** A hairline between the facts on an alert's line. */
+const dot = <span aria-hidden="true" className="h-3 w-px shrink-0 bg-border" />;
 
 /**
  * One title and one line of facts: how serious, who says so, and when. A flat row, split from its

@@ -33,7 +33,7 @@ export const place = defineMessages(
     },
     conditions: {
       humidity: "Humidity",
-      dewPoint: (feel: string, temperature: string) => `${feel} · dew point ${temperature}`,
+      dewPoint: (feel: string, temperature: string) => `${feel}, dew point ${temperature}`,
       comfortLevels: {
         dry: "Feels Dry",
         comfortable: "Comfortable",
@@ -47,9 +47,9 @@ export const place = defineMessages(
       uvMeter: (label: string) => `UV Index ${label}`,
       pressure: "Pressure",
       pressureLevels: {
-        low: "Low · often unsettled weather",
+        low: "Low: often unsettled weather",
         normal: "Normal range",
-        high: "High · often settled weather",
+        high: "High: often settled weather",
       },
       visibility: "Visibility",
       visibilityLevels: {
@@ -83,7 +83,7 @@ export const place = defineMessages(
       notUp: "The sun is not up yet",
     },
     wind: {
-      fromThe: (direction: string, gusts: string) => `From the ${direction} · gusts ${gusts}`,
+      fromThe: (direction: string, gusts: string) => `From the ${direction}, gusts ${gusts}`,
     },
     daily: {
       indicative: (from: number, to: number) =>
@@ -251,7 +251,7 @@ export const place = defineMessages(
     },
     conditions: {
       humidity: "Kelembapan",
-      dewPoint: (feel, temperature) => `${feel} · takat embun ${temperature}`,
+      dewPoint: (feel, temperature) => `${feel}, takat embun ${temperature}`,
       comfortLevels: {
         dry: "Terasa Kering",
         comfortable: "Selesa",
@@ -265,9 +265,9 @@ export const place = defineMessages(
       uvMeter: (label) => `Indeks UV ${label}`,
       pressure: "Tekanan",
       pressureLevels: {
-        low: "Rendah · cuaca sering tidak menentu",
+        low: "Rendah: cuaca sering tidak menentu",
         normal: "Julat biasa",
-        high: "Tinggi · cuaca sering tenang",
+        high: "Tinggi: cuaca sering tenang",
       },
       visibility: "Jarak Penglihatan",
       visibilityLevels: {
@@ -301,7 +301,7 @@ export const place = defineMessages(
       notUp: "Matahari belum terbit",
     },
     wind: {
-      fromThe: (direction, gusts) => `Dari ${direction} · tiupan ${gusts}`,
+      fromThe: (direction, gusts) => `Dari ${direction}, tiupan ${gusts}`,
     },
     daily: {
       indicative: (from, to) =>

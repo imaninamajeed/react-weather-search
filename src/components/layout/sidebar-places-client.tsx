@@ -91,9 +91,7 @@ export function SidebarPlacesView({
                   <SidebarMenuButton
                     asChild
                     isActive={current}
-                    tooltip={
-                      place.temperature ? `${place.name} · ${place.temperature}` : place.name
-                    }
+                    tooltip={place.temperature ? `${place.name}, ${place.temperature}` : place.name}
                     className={CURRENT_EDGE}
                   >
                     <Link

@@ -76,7 +76,7 @@ export async function SavedTile({
                   <div className="min-w-0">
                     <p className="truncate text-sm">{weather.label}</p>
                     <p className="tnum text-xs text-muted-foreground">
-                      {t.common.high} {formatTemperature(today.temperatureMax, units)} ·{" "}
+                      {t.common.high} {formatTemperature(today.temperatureMax, units)} /{" "}
                       {t.common.low} {formatTemperature(today.temperatureMin, units)}
                     </p>
                   </div>

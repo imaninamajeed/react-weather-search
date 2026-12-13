@@ -54,7 +54,7 @@ export async function DashboardHero({
   const temperature = Math.round(convertTemperature(current.temperature, units));
   const href = placeHref(place);
   const feelsLike = `${t.place.hero.feelsLike} ${formatTemperature(current.apparentTemperature, units)}`;
-  const highLow = `${t.common.high} ${formatTemperature(today.temperatureMax, units)} · ${t.common.low} ${formatTemperature(today.temperatureMin, units)}`;
+  const highLow = `${t.common.high} ${formatTemperature(today.temperatureMax, units)} / ${t.common.low} ${formatTemperature(today.temperatureMin, units)}`;
 
   return (
     <SkyPanel as="header" scene={sceneFor(forecast)} className="flex h-full flex-col">

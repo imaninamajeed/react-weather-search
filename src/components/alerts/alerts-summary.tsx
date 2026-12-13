@@ -2,15 +2,11 @@ import { IconCheck } from "@tabler/icons-react";
 import Link from "next/link";
 import { AlertsNextDialog } from "@/components/alerts/alerts-next-dialog";
 import { AllClearArt } from "@/components/shared/illustrations";
-import { BannerFigures, PageBanner } from "@/components/shared/page-banner";
+import { PageBanner } from "@/components/shared/page-banner";
 import { getI18n } from "@/lib/i18n/server";
 import { placeHref, type Place } from "@/lib/places";
 
 interface AlertsSummaryProps {
-  warnings: number;
-  advisories: number;
-  /** Places that have at least one alert, out of `places`. */
-  affected: number;
   places: number;
   /** Places whose alerts couldn't be loaded, so an empty page is not read as "all clear". */
   failed: number;
@@ -21,75 +17,27 @@ interface AlertsSummaryProps {
 }
 
 /**
- * The alerts page's banner (see PageBanner). The answer is in words on the left; on the right sit the
- * two counts or, when nothing is active, a clear-sky illustration, and the places that were checked.
- * The sky follows the answer (a storm for warnings, rain for advisories, clear when all is quiet), but
- * only as mood: severity shows as an icon and a word on each alert.
+ * The alerts page's banner (see PageBanner) for when there is nothing to list: all clear, nothing
+ * found in what could be reached, or nothing could be checked. With alerts to show the page opens
+ * with its severity tabs instead (see AlertsView), so the list gets the height. All clear gets a
+ * clear sky, an illustration and the places that were checked; the other two a plain overcast one.
  */
-export async function AlertsSummary({
-  warnings,
-  advisories,
-  affected,
-  places,
-  failed,
-  incomplete,
-  checked,
-}: AlertsSummaryProps) {
+export async function AlertsSummary({ places, failed, incomplete, checked }: AlertsSummaryProps) {
   const { t } = await getI18n();
   const text = t.alerts.summary;
-  const none = warnings + advisories === 0;
-  const unchecked = none && failed >= places;
-  const clear = none && !incomplete;
+  const unchecked = failed >= places;
+  const clear = !incomplete;
 
-  const headline = unchecked
-    ? text.couldntCheck
-    : clear
-      ? text.allClear
-      : none
-        ? text.noneFound
-        : [
-            warnings > 0 && t.common.warnings(warnings),
-            advisories > 0 && t.common.advisories(advisories),
-          ]
-            .filter(Boolean)
-            .join(t.dashboard.overview.and);
   const placesLabel = places === 1 ? text.yourLocation : text.yourLocations(places);
-  const lead = unchecked
-    ? text.unavailable
-    : clear
-      ? text.noActive(placesLabel)
-      : none
-        ? text.incomplete
-        : places === 1
-          ? text.atYourLocation
-          : affected === places
-            ? text.acrossAll(placesLabel)
-            : text.inSome(affected, placesLabel);
-
-  const palette =
-    warnings > 0 ? "storm" : advisories > 0 ? "rain-day" : clear ? "clear-day" : "overcast-day";
 
   return (
     <PageBanner
       id="alerts-summary"
       label={text.label}
-      title={headline}
-      lead={lead}
-      palette={palette}
-      aside={
-        clear ? (
-          <AllClearArt className="hidden h-36 sm:block" />
-        ) : (
-          !none && (
-            <BannerFigures
-              figures={[
-                { label: text.warnings, value: warnings },
-                { label: text.advisories, value: advisories },
-              ]}
-            />
-          )
-        )
-      }
+      title={unchecked ? text.couldntCheck : clear ? text.allClear : text.noneFound}
+      lead={unchecked ? text.unavailable : clear ? text.noActive(placesLabel) : text.incomplete}
+      palette={clear ? "clear-day" : "overcast-day"}
+      aside={clear && <AllClearArt className="hidden h-36 sm:block" />}
     >
       {clear && checked.length > 0 && (
         <ul aria-label={text.locationsChecked} className="mt-6 flex flex-wrap gap-2">

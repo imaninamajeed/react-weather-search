@@ -35,8 +35,8 @@ export const map = defineMessages(
     popup: {
       loading: "Loading weather…",
       failed: "Couldn't load the weather here. Try again in a moment.",
-      feels: (condition: string, temperature: string) => `${condition} · feels ${temperature}`,
-      windRain: (speed: string, percent: number) => `Wind ${speed} · Rain ${percent}%`,
+      feels: (condition: string, temperature: string) => `${condition}, feels ${temperature}`,
+      windRain: (speed: string, percent: number) => `Wind ${speed}, Rain ${percent}%`,
       openForecast: "Open Forecast →",
     },
     region:
@@ -50,12 +50,12 @@ export const map = defineMessages(
       time: "Radar Time",
       latestFrame: "Latest frame",
       minutesBefore: (minutes: number) => `${minutes} minutes before the latest frame`,
-      caption: (frame: string) => `Radar · ${frame} · your time`,
+      caption: (frame: string) => `Radar, ${frame}, your time`,
       latest: "(latest)",
       earlier: (minutes: number) => `(${minutes} min earlier)`,
       opacity: "Radar Opacity",
       percent: (value: number) => `${value} percent`,
-      opacityCaption: (value: number) => `Radar Opacity · ${value}%`,
+      opacityCaption: (value: number) => `Radar Opacity: ${value}%`,
       unavailable: "Rain radar is unavailable right now. The map and your locations still work.",
     },
     credit: {
@@ -98,8 +98,8 @@ export const map = defineMessages(
     popup: {
       loading: "Memuatkan cuaca…",
       failed: "Tidak dapat memuatkan cuaca di sini. Cuba lagi sebentar nanti.",
-      feels: (condition, temperature) => `${condition} · terasa ${temperature}`,
-      windRain: (speed, percent) => `Angin ${speed} · Hujan ${percent}%`,
+      feels: (condition, temperature) => `${condition}, terasa ${temperature}`,
+      windRain: (speed, percent) => `Angin ${speed}, Hujan ${percent}%`,
       openForecast: "Buka Ramalan →",
     },
     region:
@@ -113,12 +113,12 @@ export const map = defineMessages(
       time: "Masa Radar",
       latestFrame: "Bingkai terkini",
       minutesBefore: (minutes) => `${minutes} minit sebelum bingkai terkini`,
-      caption: (frame) => `Radar · ${frame} · waktu anda`,
+      caption: (frame) => `Radar, ${frame}, waktu anda`,
       latest: "(terkini)",
       earlier: (minutes) => `(${minutes} min lebih awal)`,
       opacity: "Kelegapan Radar",
       percent: (value) => `${value} peratus`,
-      opacityCaption: (value) => `Kelegapan Radar · ${value}%`,
+      opacityCaption: (value) => `Kelegapan Radar: ${value}%`,
       unavailable:
         "Radar hujan tidak tersedia buat masa ini. Peta dan lokasi anda masih berfungsi.",
     },

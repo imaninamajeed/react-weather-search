@@ -67,6 +67,8 @@ section goes where its kind belongs, not at the end.
   under the number they belong to, not above it.
 - A page banner (`PageBanner`) is short on a phone: the list, map or table it introduces must start
   within the first screen.
+- No middle dots (`·`) as separators, in copy or in markup. Join facts with a comma, a colon, a
+  slash (high / low) or brackets, or split them with a hairline rule, whichever the sentence calls for.
 - Say a thing once per page. If the hero shows feels-like and wind, don't repeat them in a second
   row of cards under it.
 - Say a thing once per app, too. The sidebar and the Locations page list the places you follow, and
@@ -80,7 +82,7 @@ section goes where its kind belongs, not at the end.
 Isobar is read by people deciding whether to take an umbrella, not by forecasters.
 
 - **Every number gets its meaning beside it.** A reading is a value, a unit and a short verdict:
-  "96 % · Oppressive · dew point 25°", "1015 hPa · Normal range", "6.5 km · Slightly Hazy". The
+  "96 %, Oppressive, dew point 25°", "1015 hPa, Normal range", "6.5 km, Slightly Hazy". The
   verdict comes from a pure, tested function in `src/lib/weather/` (`comfort.ts`, `uv.ts`, `aqi.ts`),
   never from a threshold written inline in a component.
 - **Every alert says what to do.** Forecast signals carry one sentence of advice
