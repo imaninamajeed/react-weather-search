@@ -213,6 +213,32 @@ describe("detectHazards", () => {
     ]);
   });
 
+  it("leaves frost out where no day in the window rises above freezing", () => {
+    const f = calm();
+    for (const day of f.daily) {
+      day.temperatureMax = -7;
+      day.temperatureMin = -13;
+    }
+    expect(detectHazards(f)).toEqual([]);
+  });
+
+  it("names dangerous cold as cold, not frost, wherever it is", () => {
+    const polar = calm();
+    for (const day of polar.daily) {
+      day.temperatureMax = -29;
+      day.temperatureMin = -33;
+    }
+    expect(detectHazards(polar)).toEqual([
+      expect.objectContaining({ kind: "cold", severity: "warning", peak: -33 }),
+    ]);
+
+    const snap = calm();
+    snap.daily[2].temperatureMin = -22;
+    expect(detectHazards(snap)).toEqual([
+      expect.objectContaining({ kind: "cold", severity: "advisory", peak: -22 }),
+    ]);
+  });
+
   it("flags heavy snow", () => {
     const f = calm();
     f.daily[1].snowfallSum = 4.9;
@@ -255,5 +281,6 @@ describe("detectHazards", () => {
     expect(THRESHOLDS.gusts.advisory).toBeLessThan(THRESHOLDS.gusts.warning);
     expect(THRESHOLDS.heat.advisory).toBeLessThan(THRESHOLDS.heat.warning);
     expect(THRESHOLDS.frost.warning).toBeLessThan(THRESHOLDS.frost.advisory);
+    expect(THRESHOLDS.cold.warning).toBeLessThan(THRESHOLDS.cold.advisory);
   });
 });

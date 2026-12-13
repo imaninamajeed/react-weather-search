@@ -8,6 +8,15 @@
  * sidebar takes 15rem of the width from lg up, so this starts at xl.
  */
 @custom-variant fit (@media (min-width: 1280px) and (min-height: 740px));
+/*
+ * Phones shorter than the 844px the one-screen pages are drawn for (a browser's own bars take a
+ * good part of a real screen). Each step drops the least important thing left (the welcome page's
+ * preview, the dashboard hero's hour strip, then its button), so those two pages still fit without
+ * scrolling: `short` under 832px, `shorter` under 712px, `shortest` under 616px.
+ */
+@custom-variant short (@media (width < 40rem) and (height < 52rem));
+@custom-variant shorter (@media (width < 40rem) and (height < 44.5rem));
+@custom-variant shortest (@media (width < 40rem) and (height < 38.5rem));
 
 @theme inline {
   --font-sans: var(--font-sans);
@@ -213,13 +222,16 @@
 /*
  * Skies (components/shared/sky-scene.tsx, lib/weather/sky.ts). A hero or banner sets
  * data-sky="<palette>"; these blocks give it a gradient, a glow and its own ink. A sky's brightness
- * doesn't follow the page theme (a light page can show a night sky), so every sky also re-scopes the
- * base tokens below: shadcn buttons, badges and the hour strip inside it use the sky's ink and
+ * follows the page theme, so a hero never sits on the page as a dark slab in the light theme or a
+ * glaring one in the dark theme: every palette is pale in the light theme (night and storm are a
+ * moonlit lavender, slate or violet, told from day by their hue, the moon and the stars) and deep in
+ * the dark theme. Its ink is still its own, a shade apart from the page's, so every sky re-scopes
+ * the base tokens below: shadcn buttons, badges and the hour trace inside it use the sky's ink and
  * translucent surfaces with no per-component overrides.
  *
- * Contrast is built in. Pale skies (daytime, light theme) carry dark ink, and every layer drawn on them
- * (clouds, rain, fog, glow) stays at oklch L 0.73 or above; deep skies (night and storm in either
- * theme, everything in the dark theme) carry white ink, and every layer stays at L 0.5 or below. So
+ * Contrast is built in. Pale skies (the light theme) carry dark ink, and every layer drawn on them
+ * (clouds, rain, fog, glow, stars) stays at oklch L 0.73 or above; deep skies (the dark theme) carry
+ * white ink, and every layer stays at L 0.5 or below. So
  * text keeps 4.5:1 wherever a cloud drifts behind it. The vivid sun, moon and bolt are the hero's own
  * icon, which the layout keeps clear of the words. e2e/sky.spec.ts measures it from pixels.
  */
@@ -241,10 +253,6 @@
   --icon-cloud: oklch(1 0 0);
   --icon-cloud-shade: oklch(0.8 0.03 250);
 }
-[data-sky="clear-night"],
-[data-sky="overcast-night"],
-[data-sky="rain-night"],
-[data-sky="storm"],
 .dark [data-sky] {
   --sky-ink: oklch(0.99 0.004 230);
   --sky-ink-muted: oklch(0.93 0.015 240);
@@ -264,7 +272,7 @@
   --icon-cloud-shade: oklch(0.74 0.025 250);
 }
 
-/* Pale skies: the light theme's daytime palettes. */
+/* Pale skies: the light theme's palettes. */
 [data-sky="clear-day"] {
   --sky-top: oklch(0.86 0.075 232);
   --sky-bottom: oklch(0.95 0.035 205);
@@ -296,33 +304,51 @@
   --sky-glow: transparent;
 }
 
-/* Deep skies in either theme. */
+/* Night and storm in the light theme: pale too, and cool, with a moonlit glow and faint stars. */
 [data-sky="clear-night"] {
-  --sky-top: oklch(0.26 0.08 275);
-  --sky-bottom: oklch(0.36 0.09 265);
+  --sky-top: oklch(0.8 0.06 280);
+  --sky-bottom: oklch(0.9 0.04 262);
+  --sky-glow: oklch(0.98 0.02 265 / 85%);
+  --sky-star: oklch(1 0 0 / 90%);
 }
 [data-sky="overcast-night"] {
+  --sky-top: oklch(0.8 0.025 262);
+  --sky-bottom: oklch(0.88 0.02 255);
+  --sky-glow: transparent;
+}
+[data-sky="rain-night"] {
+  --sky-top: oklch(0.78 0.04 258);
+  --sky-bottom: oklch(0.87 0.03 250);
+  --sky-glow: transparent;
+}
+[data-sky="storm"] {
+  --sky-top: oklch(0.77 0.06 295);
+  --sky-bottom: oklch(0.86 0.05 285);
+  --sky-glow: transparent;
+  --sky-cloud: oklch(0.86 0.03 292);
+  --sky-cloud-shade: oklch(0.8 0.035 292);
+}
+
+/* The dark theme: every sky is deep, so a hero doesn't glare; they take white ink. */
+.dark [data-sky="clear-night"] {
+  --sky-top: oklch(0.26 0.08 275);
+  --sky-bottom: oklch(0.36 0.09 265);
+  --sky-glow: oklch(0.44 0.07 265 / 80%);
+}
+.dark [data-sky="overcast-night"] {
   --sky-top: oklch(0.27 0.03 260);
   --sky-bottom: oklch(0.35 0.03 255);
 }
-[data-sky="rain-night"] {
+.dark [data-sky="rain-night"] {
   --sky-top: oklch(0.27 0.04 255);
   --sky-bottom: oklch(0.36 0.045 250);
 }
-[data-sky="storm"] {
+.dark [data-sky="storm"] {
   --sky-top: oklch(0.28 0.08 295);
   --sky-bottom: oklch(0.38 0.07 285);
-}
-/* After the deep group on purpose: :root raises these to beat `.dark [data-sky]` in both themes. */
-:root [data-sky="storm"] {
   --sky-cloud: oklch(0.24 0.04 290);
   --sky-cloud-shade: oklch(0.19 0.04 290);
 }
-:root [data-sky="clear-night"] {
-  --sky-glow: oklch(0.44 0.07 265 / 80%);
-}
-
-/* The dark theme deepens the daytime skies so a hero doesn't glare; they take white ink. */
 .dark [data-sky="clear-day"] {
   --sky-top: oklch(0.32 0.1 252);
   --sky-bottom: oklch(0.4 0.09 232);

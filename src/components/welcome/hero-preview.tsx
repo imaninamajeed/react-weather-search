@@ -51,7 +51,8 @@ export function HeroPreview({ className }: { className?: string }) {
   const text = useMessages().welcome.preview;
   return (
     <div role="img" aria-label={text.label} className={cn("grid w-full max-w-sm gap-3", className)}>
-      <Card size="sm" className={cn(glass, "lg:ml-10")}>
+      {/* A phone keeps the page to one screen, so only the sky card below is shown there. */}
+      <Card size="sm" className={cn(glass, "max-sm:hidden lg:ml-10")}>
         <CardHeader>
           <CardTitle className="label-caps">{text.confidence}</CardTitle>
         </CardHeader>

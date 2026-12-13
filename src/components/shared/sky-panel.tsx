@@ -14,7 +14,7 @@ type Tag = "header" | "section" | "div";
 /**
  * A rounded panel painted with a sky: the gradient and ink of its palette (`data-sky`, globals.css)
  * and the scene's drifting layers behind the content. Everything inside reads the sky's own ink and
- * translucent surfaces, so buttons, badges and the hour strip need no overrides. Text goes straight
+ * translucent surfaces, so buttons, badges and the hour trace need no overrides. Text goes straight
  * on it; see DESIGN.md, "Sky and illustration".
  */
 export function SkyPanel({

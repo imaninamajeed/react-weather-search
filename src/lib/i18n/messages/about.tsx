@@ -60,6 +60,7 @@ export const about = defineMessages(
         gusts: "Strong Gusts",
         heat: "Heat",
         frost: "Frost",
+        cold: "Extreme Cold",
         snow: "Heavy Snow",
         airQuality: "Air Quality",
       },
@@ -70,6 +71,7 @@ export const about = defineMessages(
       heat: (temperature: number, days: number) =>
         `Highs ≥ ${temperature} °C on ${days}+ days in a row`,
       frostLows: (temperature: number) => `Lows ≤ ${temperature} °C`,
+      frostThaw: (lows: string) => `${lows}, where a day that week rises above 0 °C`,
       aqi: (value: number) => `US AQI ≥ ${value}`,
       basis: {
         hourly72: "Hourly, next 72 hours",
@@ -176,6 +178,7 @@ export const about = defineMessages(
         gusts: "Tiupan Angin Kuat",
         heat: "Cuaca Panas",
         frost: "Fros",
+        cold: "Sejuk Melampau",
         snow: "Salji Lebat",
         airQuality: "Kualiti Udara",
       },
@@ -186,6 +189,7 @@ export const about = defineMessages(
       heat: (temperature, days) =>
         `Suhu tertinggi ≥ ${temperature} °C selama ${days}+ hari berturut-turut`,
       frostLows: (temperature) => `Suhu terendah ≤ ${temperature} °C`,
+      frostThaw: (lows) => `${lows}, jika ada hari pada minggu itu melebihi 0 °C`,
       aqi: (value) => `AQI AS ≥ ${value}`,
       basis: {
         hourly72: "Setiap jam, 72 jam seterusnya",

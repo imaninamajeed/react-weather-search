@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { sceneFor, SkyPanel } from "@/components/shared/sky-panel";
 import { WeatherIcon } from "@/components/shared/weather-icon";
-import { HourStrip } from "@/components/dashboard/hour-strip";
-import { formatPlaceSubtitle, formatUtcOffset, formatWeekdayClock } from "@/lib/format";
+import { HourTrace } from "@/components/dashboard/hour-trace";
+import { formatPlaceSubtitle, formatWeekdayClock } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
 import type { Place } from "@/lib/places";
 import { cn } from "@/lib/utils";
@@ -50,10 +50,6 @@ export async function PlaceHero({
   const today = forecast.daily[0];
   const weather = describeWeather(current.weatherCode, current.isDay, locale);
   const temperature = Math.round(convertTemperature(current.temperature, units));
-  const localTimeLine = t.dashboard.hero.localTime(
-    formatWeekdayClock(current.time, locale),
-    formatUtcOffset(forecast.utcOffsetSeconds),
-  );
 
   return (
     <SkyPanel
@@ -68,7 +64,7 @@ export async function PlaceHero({
         )}
       >
         <div>
-          <p className="label-caps">{localTimeLine}</p>
+          <p className="label-caps">{formatWeekdayClock(current.time, locale)}</p>
           <Heading
             id="place-title"
             className={cn(
@@ -145,7 +141,12 @@ export async function PlaceHero({
       )}
 
       <div className={cn("border-t border-border px-6 pt-4 pb-5 md:px-10", fit && "fit:hidden")}>
-        <HourStrip forecast={forecast} units={units} tone="glass" />
+        <HourTrace
+          forecast={forecast}
+          units={units}
+          tone="glass"
+          bleed="-mx-6 px-6 md:-mx-10 md:px-10"
+        />
       </div>
     </SkyPanel>
   );

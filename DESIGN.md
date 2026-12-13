@@ -69,6 +69,9 @@ section goes where its kind belongs, not at the end.
   within the first screen.
 - Say a thing once per page. If the hero shows feels-like and wind, don't repeat them in a second
   row of cards under it.
+- Say a thing once per app, too. The sidebar and the Locations page list the places you follow, and
+  the alerts banner names any that needs attention, so the dashboard is the banner and the home
+  hero only, at every width. It has no saved-location tiles.
 - An e2e test (`features.spec.ts`, "the forecast page reads now, alerts, what's next…") pins the
   place page's order. Change it only with the order above in mind.
 
@@ -171,10 +174,13 @@ Isobar draws the weather, not just its numbers. Three pieces, all in `src/compon
   `src/lib/weather/sky.ts` picks one of ten palettes (clear day, golden hour, clear night, overcast
   day/night, rain day/night, storm, snow, fog) and the layers on it. It is pure and tested, so the
   server and the browser always draw the same sky.
-- **Text goes straight on a sky** in its ink. A sky's brightness doesn't follow the theme (a light
-  page can show a night sky), so `[data-sky]` re-scopes `--foreground`, `--muted-foreground`,
-  `--background`, `--card`, `--border` and friends to the sky's own ink and translucent surfaces.
-  Buttons, badges and the hour strip inside need no overrides: don't add `dark:text-white`.
+- **A sky follows the theme.** Every palette is pale in the light theme and deep in the dark one, so
+  a hero never sits on a light page as a dark slab. Night and storm in the light theme are a pale,
+  cool lavender, slate or violet; the moon, the stars and the hue say night, not the darkness.
+- **Text goes straight on a sky** in its ink, which is a shade apart from the page's, so `[data-sky]`
+  re-scopes `--foreground`, `--muted-foreground`, `--background`, `--card`, `--border` and friends to
+  the sky's own ink and translucent surfaces. Buttons, badges and the hour trace inside need no
+  overrides: don't add `dark:text-white`.
 - **Sky layers stay tonal.** On a pale sky everything drawn (clouds, rain, fog, glow) stays light;
   on a deep sky it stays dark. That keeps text contrast wherever a cloud drifts behind it. A new
   palette or layer colour must keep that rule; `e2e/sky.spec.ts` measures every palette from pixels
@@ -239,7 +245,7 @@ The Playwright suite runs axe-core on every page in light and dark, so these fai
 - Lists of term and value use a real `<dl>`: `dt` and `dd` are direct children of the `dl` or of
   **one** wrapper `div`. An icon beside them is a sibling inside that wrapper, not a second level
   of nesting (axe: `definition-list`, `dlitem`).
-- Anything that scrolls on its own (hour strip, wide table, a card body on a one-screen page) is
+- Anything that scrolls on its own (hour trace, wide table, a card body on a one-screen page) is
   reachable by keyboard.
 - Text is at least 12 px and touch targets at least 44 px (see Phone layout).
 

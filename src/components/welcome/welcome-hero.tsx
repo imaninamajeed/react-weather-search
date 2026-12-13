@@ -36,7 +36,8 @@ const FEATURES: {
  * The whole welcome page, full-bleed and outside the app shell, after the social image: the wordmark,
  * the promise and the four features (a 2×2 of cards) on the left; the storm and a few of the
  * app's cards on the right, on the page's own background in either theme; `--hero-bg` is that
- * surface, which the chart's label gaps and the shade behind the text also use.
+ * surface, which the chart's label gaps and the shade behind the text also use. On a phone it is one
+ * screen (390 × 844): the features are a tighter 2×2 and the preview keeps only its sky card.
  */
 export function WelcomeHero() {
   const t = useMessages();
@@ -61,7 +62,7 @@ export function WelcomeHero() {
         }}
       />
 
-      <div className="grid gap-12 p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-center lg:gap-8 lg:px-20 lg:py-14">
+      <div className="grid gap-6 p-6 sm:gap-12 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-center lg:gap-8 lg:px-20 lg:py-14">
         <div>
           <div className="group/brand flex items-center gap-4 sm:gap-5">
             <IsobarMark
@@ -80,7 +81,7 @@ export function WelcomeHero() {
             </h1>
           </div>
 
-          <p className="mt-6 text-2xl leading-tight font-light text-balance text-foreground/85 sm:mt-8 sm:text-4xl">
+          <p className="mt-5 text-2xl leading-tight font-light text-balance text-foreground/85 sm:mt-8 sm:text-4xl">
             {text.taglineStart} <br className="max-sm:hidden" />
             <span
               className="bg-linear-to-r from-(--brand-teal-text) via-(--welcome-violet) via-55% to-(--welcome-magenta) bg-clip-text font-medium text-transparent"
@@ -94,9 +95,9 @@ export function WelcomeHero() {
               {text.taglineEnd}
             </span>
           </p>
-          <p className="mt-5 max-w-xl text-muted-foreground">{text.body}</p>
+          <p className="mt-4 max-w-xl text-muted-foreground sm:mt-5">{text.body}</p>
 
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
             <OpenSearchButton label={text.findYourCity} />
             <Button asChild variant="outline">
               <Link href="/dashboard">
@@ -105,7 +106,10 @@ export function WelcomeHero() {
               </Link>
             </Button>
           </div>
-          <ul aria-label={text.features} className="mt-10 grid max-w-xl gap-3 sm:grid-cols-2">
+          <ul
+            aria-label={text.features}
+            className="mt-6 grid max-w-xl grid-cols-2 gap-2 sm:mt-10 sm:gap-3"
+          >
             {FEATURES.map(({ id, tone, icon: FeatureIcon, href }) => (
               <li key={id} className="flex">
                 <Link
@@ -115,15 +119,16 @@ export function WelcomeHero() {
                 >
                   <Card
                     size="sm"
-                    className="w-full flex-row items-center gap-3 bg-card/70 px-(--card-spacing) backdrop-blur-md transition-all group-hover/feature:-translate-y-0.5 group-hover/feature:ring-(--tone)/60 motion-reduce:transition-none"
+                    className="w-full flex-row items-center gap-3 bg-card/70 px-(--card-spacing) backdrop-blur-md transition-all group-hover/feature:-translate-y-0.5 group-hover/feature:ring-(--tone)/60 motion-reduce:transition-none max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:gap-x-2 max-sm:gap-y-1.5"
                   >
                     <span
                       aria-hidden="true"
-                      className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[color-mix(in_oklch,var(--tone)_16%,transparent)] text-[color-mix(in_oklch,var(--tone)_80%,var(--foreground))] shadow-[0_0_24px_-6px_var(--tone)]"
+                      className="grid size-8 shrink-0 place-items-center rounded-xl bg-[color-mix(in_oklch,var(--tone)_16%,transparent)] text-[color-mix(in_oklch,var(--tone)_80%,var(--foreground))] shadow-[0_0_24px_-6px_var(--tone)] sm:size-11 sm:rounded-2xl"
                     >
-                      <FeatureIcon className="size-6" />
+                      <FeatureIcon className="size-5 sm:size-6" />
                     </span>
-                    <span className="min-w-0">
+                    {/* On a phone the label sits beside the icon and the line under both. */}
+                    <span className="min-w-0 max-sm:contents">
                       <span className="flex items-center gap-1 font-heading text-base leading-tight font-medium">
                         {text.feature[id].label}
                         <IconArrowRight
@@ -131,7 +136,7 @@ export function WelcomeHero() {
                           className="size-3.5 -translate-x-1 text-muted-foreground opacity-0 transition group-hover/feature:translate-x-0 group-hover/feature:opacity-100 group-focus-visible/feature:translate-x-0 group-focus-visible/feature:opacity-100"
                         />
                       </span>
-                      <span className="mt-0.5 block text-sm text-balance text-muted-foreground">
+                      <span className="mt-0.5 block text-sm text-balance text-muted-foreground max-sm:col-span-2 max-sm:mt-0 max-sm:text-xs shortest:hidden">
                         {text.feature[id].text}
                       </span>
                     </span>
@@ -142,7 +147,8 @@ export function WelcomeHero() {
           </ul>
         </div>
 
-        <HeroPreview className="mx-auto lg:mr-0" />
+        {/* A short phone keeps the words and the four features; the preview is decoration. */}
+        <HeroPreview className="mx-auto lg:mr-0 short:hidden" />
       </div>
     </section>
   );

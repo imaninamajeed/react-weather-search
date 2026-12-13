@@ -114,14 +114,19 @@ export function SearchCommand({
   const [notice, setNotice] = useState("");
   const online = useOnlineStatus();
 
-  const { resolvedTheme, setTheme } = useTheme();
+  const { resolvedTheme, systemTheme, setTheme } = useTheme();
 
   // Read through a ref so the key listener (registered once) always flips from the current theme.
   const toggleThemeRef = useRef(() => {});
   const locateRef = useRef<() => void>(() => {});
   useEffect(() => {
-    toggleThemeRef.current = () => setTheme(resolvedTheme === "dark" ? "light" : "dark");
-  }, [resolvedTheme, setTheme]);
+    toggleThemeRef.current = () => {
+      const next = resolvedTheme === "dark" ? "light" : "dark";
+      // Flipping back to what the device uses goes back to following it, so a quick look at the
+      // other theme does not pin this one for good.
+      setTheme(next === systemTheme ? "system" : next);
+    };
+  }, [resolvedTheme, systemTheme, setTheme]);
 
   const query = normalizeQuery(input);
   const searchable = query.length >= MIN_QUERY_LENGTH;

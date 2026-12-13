@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fixture from "@/test/fixtures/forecast-subang-jaya.json";
 import { forecastResponseSchema, normalizeForecast } from "@/lib/open-meteo/forecast";
-import { describeFeel, describeRainOutlook, summarizeToday } from "./summary";
+import { describeFeel, describeRainOutlook, fallsAsSnow, summarizeToday } from "./summary";
 import type { Forecast, HourlyPoint } from "./types";
 
 const base = () => normalizeForecast(forecastResponseSchema.parse(structuredClone(fixture)));
@@ -70,6 +70,18 @@ describe("summarizeToday", () => {
       9: { weatherCode: 95, precipitationProbability: 60, precipitation: 1 },
     });
     expect(summarizeToday(forecast, "metric")).toBe("Warm. Thunderstorms likely 3–6 PM today.");
+  });
+
+  it("names both days when a window runs past midnight", () => {
+    const forecast = withHours({
+      14: { weatherCode: 95, precipitationProbability: 70, precipitation: 3 },
+      15: { weatherCode: 95, precipitationProbability: 70, precipitation: 3 },
+      16: { weatherCode: 95, precipitationProbability: 70, precipitation: 3 },
+      17: { weatherCode: 95, precipitationProbability: 70, precipitation: 3 },
+    });
+    expect(summarizeToday(forecast, "metric")).toContain(
+      "Thunderstorms likely 10 PM today to 2 AM tomorrow.",
+    );
   });
 
   it("labels a window after midnight as tomorrow and uses 12-hour wrap-around", () => {
@@ -155,5 +167,20 @@ describe("describeRainOutlook", () => {
   it("adds tomorrow when the rain is not until the next day", () => {
     // Offset 20 from 08:00 is 4 AM the next day.
     expect(outlook({ 20: wet })).toBe("Rain from 4 AM tomorrow");
+  });
+});
+
+describe("fallsAsSnow", () => {
+  it("is rain where it is warm and no snow is forecast", () => {
+    expect(fallsAsSnow(withHours({}).hourly)).toBe(false);
+  });
+
+  it("is snow when snow is forecast", () => {
+    expect(fallsAsSnow(withHours({ 5: { weatherCode: 73, temperature: 1 } }).hourly)).toBe(true);
+  });
+
+  it("is snow where it never rises above freezing, even when dry", () => {
+    const frozen = withHours({}).hourly.map((point) => ({ ...point, temperature: -30 }));
+    expect(fallsAsSnow(frozen)).toBe(true);
   });
 });

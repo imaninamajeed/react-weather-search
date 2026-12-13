@@ -1,7 +1,7 @@
 import { IconArrowRight } from "@tabler/icons-react";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { HourStrip } from "@/components/dashboard/hour-strip";
+import { HourTrace } from "@/components/dashboard/hour-trace";
 import { PlaceAlerts } from "@/components/alerts/place-alerts";
 import { SectionCard } from "@/components/shared/section-card";
 import { SectionBoundary } from "@/components/shared/section-boundary";
@@ -69,12 +69,13 @@ export async function PlaceView({
       </div>
 
       <div className="contents fit:col-span-8 fit:flex fit:flex-col fit:gap-3">
-        <HourStrip
+        <HourTrace
           forecast={forecast}
           units={units}
           hours={10}
           compact
-          className="mx-0 hidden px-0 md:mx-0 md:px-0 fit:flex fit:shrink-0"
+          bleed=""
+          className="hidden fit:block fit:shrink-0"
         />
 
         <div className="contents fit:grid fit:grid-cols-8 fit:gap-3">

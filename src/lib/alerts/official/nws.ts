@@ -56,6 +56,7 @@ function kindOf(event: string): HazardKind | "other" {
   if (/flood|rain/i.test(event)) return "rain";
   if (/wind|hurricane|tropical|storm surge/i.test(event)) return "wind";
   if (/heat/i.test(event)) return "heat";
+  if (/extreme cold|cold weather|wind chill/i.test(event)) return "cold";
   if (/freeze|frost/i.test(event)) return "frost";
   if (/snow|blizzard|winter|ice/i.test(event)) return "snow";
   if (/air quality|smoke/i.test(event)) return "air-quality";

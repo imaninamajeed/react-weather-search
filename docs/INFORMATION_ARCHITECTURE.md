@@ -8,7 +8,7 @@ to. Otherwise it belongs inside the page where the decision it informs is made.*
 
 | Route                  | Purpose                                                                                                  | Main nav                    | Breadcrumb (below lg)                   |
 | ---------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------- | --------------------------------------- |
-| `/dashboard`           | Dashboard: home forecast, alerts summary, saved places, week ahead                                       | Dashboard                   | Dashboard                               |
+| `/dashboard`           | Dashboard: alerts summary and the home forecast                                                          | Dashboard                   | Dashboard                               |
 | `/places`              | Manage places: add, reorder, remove, set home; week-ahead comparison                                     | Places                      | Dashboard › Places                      |
 | `/alerts`              | Every alert across every place, filterable to official warnings                                          | Alerts                      | Dashboard › Alerts                      |
 | `/map`                 | Radar and a map of your places                                                                           | Map                         | Dashboard › Radar map                   |
@@ -43,7 +43,7 @@ Search and settings are not pages: they are available from the sidebar (or the p
   current weather and an alert marker, and a "+" that opens search). It is the app's one place switcher: choosing a place keeps the view you are on
   (Forecast, Outlook or Climate). It collapses to an icon rail (⌘B, the header's toggle, or the
   rail's edge) and remembers that. A phone has no sidebar: a bottom tab bar holds the four
-  destinations, the Locations tab and the dashboard list your places, and About is in search.
+  destinations, the Locations tab lists your places, and About is in search.
 - **The header** is the same at every size: the sidebar toggle, the breadcrumb (where you are; its
   place crumb is a dropdown to switch place), and the app toolbar: search, units (a toggle group),
   theme (a menu of light, dark and system) and install. On a phone the brand joins it and the
@@ -59,8 +59,13 @@ Search and settings are not pages: they are available from the sidebar (or the p
 - **Every empty or failed state** (not found, offline, error) uses one layout and always offers a next
   step: search, retry, or back to the dashboard.
 - **Pages scroll.** Nothing locks the page to the viewport. From xl wide and 740px tall some pages use a
-  denser multi-column layout (the `fit` variant in `globals.css`), but they still scroll. The dashboard is
-  a scrolling overview that reads top to bottom: home, alerts, the day in detail, then your places.
+  denser multi-column layout (the `fit` variant in `globals.css`), but they still scroll. The dashboard
+  is the one page sized to a screen: the alerts banner, then home, whose hero takes the height that is
+  left and shows the next hours (24 on a wide screen, six on a phone). That is all of it at every
+  width: the other places you follow are in the sidebar and on `/places`, and the banner names any
+  that needs attention. Only a prompt can follow the hero: the first-run one, or the nudge to follow a
+  second place. On a phone shorter than 844px it drops the hour strip, then the button, instead of
+  scrolling (the `short`, `shorter` and `shortest` variants in `globals.css`).
 
 ## Journey audit
 

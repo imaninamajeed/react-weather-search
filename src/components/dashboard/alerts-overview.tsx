@@ -1,16 +1,11 @@
-import {
-  IconAlertOctagon,
-  IconAlertTriangle,
-  IconArrowRight,
-  IconShieldCheck,
-} from "@tabler/icons-react";
+import { IconAlertOctagon, IconAlertTriangle, IconArrowRight } from "@tabler/icons-react";
 import Link from "next/link";
 import { loadAlerts } from "@/components/alerts/load-alerts";
 import { SourceNote } from "@/components/alerts/source-note";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { compareAlerts, describeAlert } from "@/lib/alerts/describe";
+import { compareBySeverity, describeAlert } from "@/lib/alerts/describe";
 import { alertsSignature } from "@/lib/alerts/dismissed";
 import { getI18n } from "@/lib/i18n/server";
 import { placeHref, type Place } from "@/lib/places";
@@ -23,13 +18,14 @@ import { DismissibleAlerts } from "./dismissible-alerts";
 const SUMMARY_LIMIT = 2;
 
 /**
- * The dashboard's Alerts, sized to what there is to say, and the same height either way so the page does
- * not jump when they arrive. With none it is a calm single line with no link, as there is nothing to go and read. With some it is a banner tinted by the
- * most serious one: how many of each kind, the two most important as chips (each a link to its place,
- * serious ones first) and a "+N more", and the way to the rest. It has a close button that remembers
- * what you have seen (see lib/alerts/dismissed). What was checked, and anything that
- * could not be, is behind a small info button (a warning icon when a check failed). The full notices, the
- * detail and the per-place grouping all live on /alerts.
+ * The dashboard's Alerts, there only when there is something to say. With nothing active and every
+ * check done it renders nothing: a row at the top of every visit to say nothing is wrong is noise. If
+ * nothing was found but a feed or a place could not be checked, it is a single line that says so, as
+ * silence would then read as an all-clear. With alerts it is a banner tinted by the most serious one:
+ * how many of each kind, the two most important as chips (each a link to its place, serious ones
+ * first) and a "+N more", and the way to the rest. It has a close button that remembers what you
+ * have seen (see lib/alerts/dismissed). What was checked, and anything that could not be, is behind
+ * a small info button. The full notices, the detail and the per-place grouping all live on /alerts.
  */
 export async function AlertsOverview({
   places,
@@ -49,15 +45,16 @@ export async function AlertsOverview({
 
   const all = entries
     .flatMap(({ place, alerts, now }) => alerts.map((alert) => ({ alert, place, now })))
-    .sort((a, b) => compareAlerts(a.alert, b.alert));
+    // Most serious first, whoever issued it: the headline counts warnings first, so the chips do too.
+    .sort((a, b) => compareBySeverity(a.alert, b.alert));
   const shown = all.slice(0, SUMMARY_LIMIT);
   const signature = alertsSignature(all.map(({ alert, place }) => `${place.key}:${alert.id}`));
-  const placesLabel = places.length === 1 ? text.yourLocation : text.yourLocations(places.length);
-
   const allAlerts = (
-    <Button asChild variant="outline" size="sm" className="shrink-0">
+    // On a phone only the arrow shows, so the count beside it keeps to one line; the name stays
+    // for a screen reader.
+    <Button asChild variant="outline" size="sm" className="shrink-0 max-sm:size-8 max-sm:px-0">
       <Link href="/alerts">
-        {text.allAlerts}
+        <span className="max-sm:sr-only">{text.allAlerts}</span>
         <IconArrowRight aria-hidden="true" />
       </Link>
     </Button>
@@ -73,35 +70,37 @@ export async function AlertsOverview({
       <SourceNote sources={sources} />
     </div>
   );
-  // Whether the all-clear (or the list) can be trusted: a feed that was down is not an all-clear.
+  // Whether silence (or the list) can be trusted: a feed that was down is not an all-clear.
   const checkFailed = failed > 0 || sources.some((source) => source.status === "unavailable");
-  const info = (sourceNote || failedNote) && (
-    <AlertsInfo warn={checkFailed}>
-      {sourceNote}
-      {failedNote}
-    </AlertsInfo>
-  );
 
   if (all.length === 0) {
+    // Nothing active and everything checked: nothing to say, so no row.
+    if (!checkFailed) return null;
     return (
       <section
         aria-labelledby="alerts-title"
-        className="flex min-h-13 flex-wrap items-center gap-x-3 gap-y-2 rounded-3xl border border-border px-4 py-2"
+        className="flex min-h-13 items-center gap-3 rounded-3xl border border-border px-4 py-2"
       >
         <h2 id="alerts-title" className="sr-only">
           {t.dashboard.alerts}
         </h2>
         <span
           aria-hidden="true"
-          className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"
+          className="grid size-8 shrink-0 place-items-center rounded-full bg-warning/10 text-warning"
         >
-          <IconShieldCheck className="size-4" />
+          <IconAlertTriangle className="size-4" />
         </span>
-        <p className="text-sm">
-          <span className="font-medium">{text.allClear}</span>{" "}
-          <span className="text-muted-foreground">{text.noActive(placesLabel)}</span>
+        <p className="min-w-0 flex-1 text-sm">
+          <span className="font-medium">{text.unchecked}</span>{" "}
+          <span className="text-muted-foreground">{text.uncheckedDetail}</span>
         </p>
-        {info && <div className="ml-auto flex items-center gap-1">{info}</div>}
+        {/* The row already says a check failed, so the button is the plain "what was checked". */}
+        <div className="flex shrink-0 items-center gap-1">
+          <AlertsInfo warn={false}>
+            {sourceNote}
+            {failedNote}
+          </AlertsInfo>
+        </div>
       </section>
     );
   }
@@ -137,16 +136,11 @@ export async function AlertsOverview({
               : "bg-advisory/15 ring-advisory/50",
           )}
         >
-          {/* On a phone, advisories alone are one line (how many, and the way to them), so the
-              forecast below stays on the first screen; a warning keeps its chips. */}
-          <CardContent
-            className={cn(
-              "grid items-center gap-x-4 gap-y-2 py-2 pr-12 lg:grid-cols-[auto_minmax(0,1fr)_auto]",
-              !hasWarning && "max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-2",
-            )}
-          >
+          {/* One line at every width: how many, the chips that fit (none on a phone, one below lg,
+              two from there), and the way to the rest. Nothing wraps; a long title is cut short. */}
+          <CardContent className="flex items-center gap-x-4 py-2 pr-12 max-sm:gap-x-2">
             {/* How serious, and how many. */}
-            <div className="flex min-w-0 items-center gap-3">
+            <div className="flex min-w-0 items-center gap-3 max-sm:flex-1">
               <span
                 aria-hidden="true"
                 className={cn(
@@ -161,25 +155,22 @@ export async function AlertsOverview({
                 )}
                 <SeverityIcon className="relative size-4" />
               </span>
-              <p className="min-w-0">
+              <p className="min-w-0 truncate">
                 <span className="sr-only">{text.activeAlerts}</span>
-                <span className="font-heading text-lg leading-tight font-medium">{headline}</span>
+                <span className="font-heading text-lg leading-tight font-medium whitespace-nowrap max-sm:text-base">
+                  {headline}
+                </span>
               </p>
             </div>
 
             {/* What and where: each a link to its place. When it ends is in the tooltip. */}
-            <ul
-              className={cn(
-                "flex flex-wrap items-center gap-2 lg:flex-nowrap",
-                !hasWarning && "max-sm:hidden",
-              )}
-            >
+            <ul className="flex min-w-0 flex-1 items-center gap-2 max-sm:hidden max-lg:[&>li:nth-child(2):has(a)]:hidden">
               {shown.map(({ alert, place, now }) => {
                 const description = describeAlert(alert, units, now, locale);
                 const isWarning = alert.severity === "warning";
                 const Icon = isWarning ? IconAlertOctagon : IconAlertTriangle;
                 return (
-                  <li key={`${place.key}:${alert.id}`} className="min-w-0">
+                  <li key={`${place.key}:${alert.id}`} className="min-w-0 shrink">
                     <Link
                       data-touch-target
                       href={placeHref(place)}
@@ -217,8 +208,13 @@ export async function AlertsOverview({
             </ul>
 
             {/* The way to the rest; what was checked only when a check failed. */}
-            <div className="flex items-center gap-1 lg:justify-end">
-              {checkFailed && info}
+            <div className="flex shrink-0 items-center gap-1">
+              {checkFailed && (
+                <AlertsInfo warn>
+                  {sourceNote}
+                  {failedNote}
+                </AlertsInfo>
+              )}
               {allAlerts}
             </div>
           </CardContent>

@@ -13,6 +13,10 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Development only: lets a phone on the same Wi-Fi open the dev server by this machine's LAN
+  // address. Without it Next.js refuses that origin its dev endpoints, the page never hydrates, and
+  // every control that needs JavaScript (units, theme, language, search) looks fine and does nothing.
+  allowedDevOrigins: ["192.168.*.*"],
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,

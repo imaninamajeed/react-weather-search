@@ -1,7 +1,7 @@
 export type AlertSeverity = "advisory" | "warning";
 
 export type HazardKind =
-  "thunderstorm" | "rain" | "wind" | "heat" | "frost" | "snow" | "air-quality";
+  "thunderstorm" | "rain" | "wind" | "heat" | "frost" | "cold" | "snow" | "air-quality";
 
 /** A hazard derived from the forecast by our own thresholds (see hazards.ts). Not an official warning. */
 export interface ForecastHazard {

@@ -1,4 +1,4 @@
-import { formatHour, formatHourRange } from "@/lib/format";
+import { addHours, formatHour, formatHourRange } from "@/lib/format";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 import { getMessages } from "@/lib/i18n/messages";
 import { formatSpeed } from "@/lib/units";
@@ -95,9 +95,22 @@ export function summarizeToday(
       const until = range.split("–").pop() ?? range;
       sentences.push(falling ? summary.easing(kind, until) : summary.likelyUntil(kind, until));
     } else {
-      const day =
-        first.slice(0, 10) === current.time.slice(0, 10) ? dayNames.today : dayNames.tomorrow;
-      sentences.push(summary.likely(kind, range, day));
+      const today = current.time.slice(0, 10);
+      const dayOf = (time: string) =>
+        time.slice(0, 10) === today ? dayNames.today : dayNames.tomorrow;
+      const ends = addHours(last, 1);
+      // "2 PM–1 AM today" would put 1 AM on the wrong day: a window that runs past midnight names both.
+      sentences.push(
+        last.slice(0, 10) === first.slice(0, 10)
+          ? summary.likely(kind, range, dayOf(first))
+          : summary.likelyInto(
+              kind,
+              formatHour(first, locale),
+              dayOf(first),
+              formatHour(ends, locale),
+              dayOf(ends),
+            ),
+      );
     }
   }
 
@@ -131,4 +144,16 @@ export function describeRainOutlook(
   }
   const tomorrow = first.slice(0, 10) !== horizon[0].time.slice(0, 10);
   return rainOutlook.from(kind, formatHour(first, locale), tomorrow);
+}
+
+/**
+ * Whether what falls (or would fall) at a place over the next 24 hours is snow: snow is forecast, or
+ * it never rises above freezing. A tile's "Rain" line reads "Snow" there.
+ */
+export function fallsAsSnow(hourly: HourlyPoint[]): boolean {
+  const horizon = hourly.slice(0, HORIZON_HOURS);
+  return (
+    horizon.some((hour) => isSnowCode(hour.weatherCode)) ||
+    (horizon.length > 0 && horizon.every((hour) => hour.temperature <= 0))
+  );
 }
