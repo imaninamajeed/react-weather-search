@@ -14,12 +14,12 @@ test.describe("language", () => {
     const nav = page.getByRole("navigation", { name: "Utama" });
     await expect(nav.getByRole("link", { name: "Papan Pemuka" })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Lokasi" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Lokasi Tersimpan" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Belum Ada yang Disimpan" })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "ms-MY");
 
     await page.reload();
     await expect(nav.getByRole("link", { name: "Papan Pemuka" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Lokasi Tersimpan" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Belum Ada yang Disimpan" })).toBeVisible();
 
     await nav.getByRole("link", { name: "Makluman" }).click();
     await expect(page).toHaveURL(/\/alerts$/);

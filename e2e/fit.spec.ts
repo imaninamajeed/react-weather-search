@@ -1,5 +1,5 @@
 import { test } from "@playwright/test";
-import { expectNoSeriousViolations, mockMapNetwork, seedPlaces } from "./helpers";
+import { expectNoSeriousViolations, mockMapNetwork, seedPlaces, pinTheme } from "./helpers";
 
 // The map needs WebGL, which headless Chromium only has through a software renderer.
 test.use({
@@ -36,7 +36,7 @@ async function open(
 ) {
   await seedPlaces(context, baseURL);
   await mockMapNetwork(page);
-  await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+  await pinTheme(page, scheme, { reducedMotion: "reduce" });
   await page.goto(path);
   await page.waitForLoadState("networkidle");
 }

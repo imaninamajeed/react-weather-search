@@ -6,14 +6,14 @@ tokens, and only add what is missing. For why the design system is shaped this w
 
 ## Setup
 
-|            |                                                                                         |
-| ---------- | --------------------------------------------------------------------------------------- |
-| Style      | `radix-luma`, base colour `mist`, CSS variables, RSC on (`components.json`)             |
-| Primitives | `radix-ui` (single package), `class-variance-authority`, `cmdk`, `sonner`, `recharts`   |
-| Icons      | Tabler (`@tabler/icons-react`) for UI; weather conditions are the app's own SVG set     |
-| Fonts      | Outfit (`font-sans`, body) and Oxanium (`font-heading`), loaded in `src/app/layout.tsx` |
-| Tailwind   | v4, tokens in `src/app/globals.css` (no `tailwind.config`)                              |
-| Dark mode  | `.dark` class via `next-themes`; every colour must work in both themes                  |
+|            |                                                                                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Style      | `radix-luma`, base colour `mist`, CSS variables, RSC on (`components.json`)                                                                      |
+| Primitives | `radix-ui` (single package), `class-variance-authority`, `cmdk`, `sonner`, `recharts`                                                            |
+| Icons      | Tabler (`@tabler/icons-react`) for UI; weather conditions are the app's own SVG set                                                              |
+| Fonts      | Outfit (`font-sans`, body) and Oxanium (`font-heading`), loaded in `src/app/layout.tsx`                                                          |
+| Tailwind   | v4, tokens in `src/app/globals.css` (no `tailwind.config`)                                                                                       |
+| Dark mode  | `.dark` class via `src/components/theme/`; "Auto (Time)" by default, light from sunrise to sunset at home; every colour must work in both themes |
 
 Components in `src/components/ui/` are owned code, not a dependency. Edit them when the app needs
 it, but keep the change small and record it in the "Kept" table in `docs/ARCHITECTURE.md`, because

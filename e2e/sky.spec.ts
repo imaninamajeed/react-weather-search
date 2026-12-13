@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { measureTextContrast } from "./helpers";
+import { measureTextContrast, pinTheme } from "./helpers";
 import { SKY_LATITUDE, SKY_SCENES } from "./sky-scenes.mjs";
 
 /*
@@ -17,7 +17,7 @@ const SIZES = [
 for (const scheme of ["light", "dark"] as const) {
   for (const [index, scene] of SKY_SCENES.entries()) {
     test(`${scene.palette} sky reads in ${scheme}`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+      await pinTheme(page, scheme, { reducedMotion: "reduce" });
       const failures: string[] = [];
       for (const size of SIZES) {
         await page.setViewportSize(size);
@@ -35,7 +35,7 @@ for (const scheme of ["light", "dark"] as const) {
   }
 
   test(`page banners read in ${scheme}`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    await pinTheme(page, scheme, { reducedMotion: "reduce" });
     for (const path of ["/alerts", "/places", "/map"]) {
       for (const size of [SIZES[0], SIZES[2]]) {
         await page.setViewportSize(size);

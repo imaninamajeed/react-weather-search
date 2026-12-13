@@ -46,7 +46,7 @@ Search and settings are not pages: they are available from the sidebar (or the p
   destinations, the Locations tab lists your places, and About is in search.
 - **The header** is the same at every size: the sidebar toggle, the breadcrumb (where you are; its
   place crumb is a dropdown to switch place), and the app toolbar: search, units (a toggle group),
-  theme (a menu of light, dark and system) and install. On a phone the brand joins it and the
+  theme (a menu of light, dark and "Auto (Time)", the default, which is light from sunrise to sunset at home) and install. On a phone the brand joins it and the
   breadcrumb wraps to a row of its own. Trails longer than three levels collapse their earlier
   levels into an ellipsis menu on a phone.
 - **Breadcrumbs** are rendered by a parallel route slot (`app/@crumbs`) so each page defines its own
