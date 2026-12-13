@@ -235,3 +235,16 @@ export async function measureTextContrast(page: Page, selector: string) {
     tightest: Math.min(...report.map((r) => r.worst / r.need)),
   };
 }
+
+/**
+ * Shows the page in one theme. The app's default follows the time of day, so a test that needs a
+ * particular theme pins it the way the theme menu would, before the page loads.
+ */
+export async function pinTheme(
+  page: Page,
+  theme: "light" | "dark",
+  media: { reducedMotion?: "reduce" } = {},
+) {
+  await page.emulateMedia({ colorScheme: theme, ...media });
+  await page.addInitScript((value) => window.localStorage.setItem("theme", value), theme);
+}

@@ -57,6 +57,8 @@ export const weather = defineMessages(
       easing: (kind: string, time: string) => `${kind} now, easing around ${time}.`,
       likelyUntil: (kind: string, time: string) => `${kind} likely until around ${time}.`,
       likely: (kind: string, range: string, day: string) => `${kind} likely ${range} ${day}.`,
+      likelyInto: (kind: string, from: string, day: string, to: string, endDay: string) =>
+        `${kind} likely ${from} ${day} to ${to} ${endDay}.`,
       gusts: (speed: string) => `Gusts up to ${speed}.`,
     },
     rainOutlook: {
@@ -133,6 +135,7 @@ export const weather = defineMessages(
         wind: { advisory: "Strong Gusts", warning: "Damaging Gusts" },
         heat: { advisory: "Hot Spell", warning: "Heat Wave" },
         frost: { advisory: "Frost", warning: "Hard Freeze" },
+        cold: { advisory: "Bitter Cold", warning: "Extreme Cold" },
         snow: { advisory: "Heavy Snow", warning: "Very Heavy Snow" },
         "air-quality": { advisory: "Unhealthy Air", warning: "Very Unhealthy Air" },
       },
@@ -151,6 +154,7 @@ export const weather = defineMessages(
         wind: "Secure loose things outdoors and take care near trees.",
         heat: "Drink water often and keep hard activity out of the afternoon sun.",
         frost: "Roads and paths may be icy early. Protect plants and pipes.",
+        cold: "Exposed skin can freeze within minutes. Cover up and keep time outdoors short.",
         snow: "Travel may be slow or disrupted. Check before you set out.",
         "air-quality": "Limit time outdoors, and wear a mask if smoke or haze affects you.",
       },
@@ -215,6 +219,8 @@ export const weather = defineMessages(
       easing: (kind, time) => `${kind} sekarang, reda sekitar ${time}.`,
       likelyUntil: (kind, time) => `${kind} dijangka sehingga sekitar ${time}.`,
       likely: (kind, range, day) => `${kind} dijangka ${range} ${day}.`,
+      likelyInto: (kind, from, day, to, endDay) =>
+        `${kind} dijangka ${from} ${day} hingga ${to} ${endDay}.`,
       gusts: (speed) => `Tiupan angin sehingga ${speed}.`,
     },
     rainOutlook: {
@@ -296,6 +302,7 @@ export const weather = defineMessages(
         wind: { advisory: "Tiupan Angin Kuat", warning: "Tiupan Angin Merosakkan" },
         heat: { advisory: "Cuaca Panas", warning: "Gelombang Haba" },
         frost: { advisory: "Fros", warning: "Beku Teruk" },
+        cold: { advisory: "Sangat Sejuk", warning: "Sejuk Melampau" },
         snow: { advisory: "Salji Lebat", warning: "Salji Sangat Lebat" },
         "air-quality": { advisory: "Udara Tidak Sihat", warning: "Udara Sangat Tidak Sihat" },
       },
@@ -314,6 +321,7 @@ export const weather = defineMessages(
         wind: "Kemaskan barang yang longgar di luar dan berhati-hati berhampiran pokok.",
         heat: "Minum air dengan kerap dan elakkan aktiviti berat di bawah terik matahari petang.",
         frost: "Jalan dan laluan mungkin berais pada awal pagi. Lindungi tanaman dan paip.",
+        cold: "Kulit yang terdedah boleh beku dalam beberapa minit. Berpakaian tebal dan hadkan masa di luar.",
         snow: "Perjalanan mungkin perlahan atau terganggu. Semak sebelum bertolak.",
         "air-quality":
           "Hadkan masa di luar, dan pakai pelitup muka jika asap atau jerebu menjejaskan anda.",

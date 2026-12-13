@@ -8,9 +8,13 @@ import { SearchCommand } from "./search-command";
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
-const theme = vi.hoisted(() => ({ resolved: "light", setTheme: vi.fn() }));
-vi.mock("next-themes", () => ({
-  useTheme: () => ({ resolvedTheme: theme.resolved, setTheme: theme.setTheme }),
+const theme = vi.hoisted(() => ({ resolved: "light", auto: "light", setTheme: vi.fn() }));
+vi.mock("@/components/theme/theme-provider", () => ({
+  useTheme: () => ({
+    resolvedTheme: theme.resolved,
+    autoTheme: theme.auto,
+    setTheme: theme.setTheme,
+  }),
 }));
 
 const place = (id: number, name: string): Place => ({
@@ -46,6 +50,7 @@ beforeEach(() => {
   push.mockReset();
   theme.setTheme.mockReset();
   theme.resolved = "light";
+  theme.auto = "light";
 });
 
 afterEach(() => vi.unstubAllGlobals());
@@ -95,8 +100,16 @@ describe("SearchCommand", () => {
     expect(theme.setTheme).toHaveBeenCalledExactlyOnceWith("dark");
   });
 
+  it("goes back to following the time of day when the flip lands on what auto shows", async () => {
+    theme.resolved = "dark";
+    render(<SearchCommand />);
+    await userEvent.setup().keyboard("d");
+    expect(theme.setTheme).toHaveBeenCalledExactlyOnceWith("auto");
+  });
+
   it("flips from dark back to light", async () => {
     theme.resolved = "dark";
+    theme.auto = "dark";
     const user = userEvent.setup();
     render(<SearchCommand />);
     await user.keyboard("D");

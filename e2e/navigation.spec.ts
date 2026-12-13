@@ -196,12 +196,13 @@ test.describe("preferences", () => {
     await expect(page.getByRole("radiogroup", { name: "Units" })).toHaveCount(1);
   });
 
-  test("theme is a menu of light, dark and system, and it persists", async ({ page }) => {
+  test("theme is a menu of light, dark and auto, and it persists", async ({ page }) => {
     await page.goto("/dashboard");
     const toggle = page.getByRole("button", { name: "Theme" });
     // The menu only shows a selection once the page has hydrated.
     await toggle.click();
-    await expect(page.getByRole("menuitemradio", { name: "System" })).toBeChecked();
+    await expect(page.getByRole("menuitemradio", { name: "Auto (Time)" })).toBeChecked();
+    await expect(page.getByRole("menuitemradio", { name: "System" })).toHaveCount(0);
 
     await page.getByRole("menuitemradio", { name: "Dark" }).click();
     await expect(page.locator("html")).toHaveClass(/dark/);
@@ -214,11 +215,13 @@ test.describe("preferences", () => {
   test("D flips the theme from anywhere, and the command palette offers it too", async ({
     page,
   }) => {
-    await page.emulateMedia({ colorScheme: "light" });
+    // Midday, so "Auto (Time)" is light.
+    await page.clock.setFixedTime(new Date(2026, 5, 1, 12));
     await page.goto("/dashboard");
     // The menu shows a selection only once the page has hydrated, so the key listener is live.
+    const auto = page.getByRole("menuitemradio", { name: "Auto (Time)" });
     await page.getByRole("button", { name: "Theme" }).click();
-    await expect(page.getByRole("menuitemradio", { name: "System" })).toBeChecked();
+    await expect(auto).toBeChecked();
     await page.keyboard.press("Escape");
 
     await page.keyboard.press("d");
@@ -227,6 +230,10 @@ test.describe("preferences", () => {
     await page.keyboard.press("/");
     await page.getByRole("option", { name: /Switch to Light Theme/ }).click();
     await expect(page.locator("html")).not.toHaveClass(/dark/);
+    // Back to what the time of day calls for is back to following it, not a pinned light theme.
+    await page.getByRole("button", { name: "Theme" }).click();
+    await expect(auto).toBeChecked();
+    await page.keyboard.press("Escape");
 
     // Typing the letter in the search box must not flip anything.
     await page.keyboard.press("/");
@@ -234,10 +241,29 @@ test.describe("preferences", () => {
     await expect(page.locator("html")).not.toHaveClass(/dark/);
   });
 
+  test("auto follows the time of day and switches on its own", async ({ page }) => {
+    // No home is chosen here, so the device's clock stands in for sunrise and sunset.
+    await page.clock.install({ time: new Date(2026, 5, 1, 18, 59, 20) });
+    await page.goto("/dashboard");
+    await page.getByRole("button", { name: "Theme" }).click();
+    await expect(page.getByRole("menuitemradio", { name: "Auto (Time)" })).toBeChecked();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("html")).not.toHaveClass(/dark/);
+
+    // Evening arrives with the page open.
+    await page.clock.fastForward("02:00");
+    await expect(page.locator("html")).toHaveClass(/dark/);
+
+    // A manual choice overrides the clock.
+    await page.getByRole("button", { name: "Theme" }).click();
+    await page.getByRole("menuitemradio", { name: "Light" }).click();
+    await expect(page.locator("html")).not.toHaveClass(/dark/);
+  });
+
   test.describe("on a phone", () => {
     test.use({ viewport: { width: 390, height: 844 } });
 
-    test("there is no menu drawer; the tab bar and the dashboard lead to your places", async ({
+    test("there is no menu drawer; the tab bar leads to your places", async ({
       page,
       context,
       baseURL,
@@ -248,17 +274,15 @@ test.describe("preferences", () => {
       await expect(page.getByRole("button", { name: "Toggle Sidebar" })).toBeHidden();
       await expect(page.getByRole("navigation", { name: "Your Locations" })).toBeHidden();
 
-      // A saved place is one tap away on the dashboard…
-      const saved = page.getByRole("region", { name: "Saved Locations" });
-      await saved.getByRole("link", { name: /Tokyo/ }).first().click();
-      await expect(page).toHaveURL(/\/place\/1850147-tokyo$/);
-
-      // …and the tab bar's Locations tab lists them all.
+      // The dashboard is home alone; the tab bar's Locations tab lists every saved place.
       await page
         .getByRole("navigation", { name: "Main" })
         .getByRole("link", { name: "Locations" })
         .click();
       await expect(page).toHaveURL(/\/places$/);
+      await page.getByRole("tab", { name: /Saved Locations/ }).click();
+      await page.getByRole("link", { name: /Tokyo/ }).first().click();
+      await expect(page).toHaveURL(/\/place\/1850147-tokyo$/);
     });
 
     test("the toolbar still fits the header without horizontal scroll", async ({ page }) => {

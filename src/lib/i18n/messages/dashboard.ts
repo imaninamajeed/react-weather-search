@@ -6,9 +6,6 @@ export const dashboard = defineMessages(
     title: "Dashboard",
     alerts: "Alerts",
     homeForecast: "Your home forecast",
-    yourLocations: "Saved Locations",
-    openAnyLocation: "Open any location for its full forecast",
-    locations: "Manage Locations",
     onlyHome:
       "Your home location is the only one you follow so far. Add another to see its conditions here.",
     searchLocation: "Search for a Location",
@@ -30,24 +27,15 @@ export const dashboard = defineMessages(
     hero: {
       home: "Home",
       example: "Example",
-      localTime: (clock: string, offset: string) => `${clock} · local time (${offset})`,
       fullForecast: "Full Forecast",
       outlook: "14-Day Outlook",
       radar: "Radar",
       radarFor: (name: string) => `Radar for ${name}`,
     },
     nextHours: (count: number) => `Next ${count} hours`,
-    tile: {
-      unavailable: "Conditions are unavailable right now.",
-      next24: "Next 24 h",
-      rain: "Rain",
-      overNext24: (low: string, high: string) => `${low} to ${high} over the next 24 hours`,
-    },
     overview: {
-      allClear: "All clear.",
-      noActive: (where: string) => `No active alerts across ${where}.`,
-      yourLocation: "your location",
-      yourLocations: (count: number) => `your ${count} locations`,
+      unchecked: "Couldn't check every alert.",
+      uncheckedDetail: "Nothing active in what we could reach.",
       activeAlerts: "Active alerts: ",
       allAlerts: "All Alerts",
       couldntCheck: (count: number) =>
@@ -84,7 +72,6 @@ export const dashboard = defineMessages(
       addLocation: "Add a Location",
       weekAhead: "7-Day Outlook",
       weekTable: "The week-ahead table",
-      otherLocations: "other locations",
       note: "Drag a card, or use its menu, to change the order.",
     },
     banner: {
@@ -151,9 +138,6 @@ export const dashboard = defineMessages(
     title: "Papan Pemuka",
     alerts: "Makluman",
     homeForecast: "Ramalan cuaca rumah anda",
-    yourLocations: "Lokasi Tersimpan",
-    openAnyLocation: "Buka mana-mana lokasi untuk ramalan penuhnya",
-    locations: "Urus Lokasi",
     onlyHome:
       "Setakat ini hanya lokasi rumah anda yang anda ikuti. Tambah satu lagi untuk melihat keadaannya di sini.",
     searchLocation: "Cari Lokasi",
@@ -176,24 +160,15 @@ export const dashboard = defineMessages(
     hero: {
       home: "Rumah",
       example: "Contoh",
-      localTime: (clock, offset) => `${clock} · waktu tempatan (${offset})`,
       fullForecast: "Ramalan Penuh",
       outlook: "Tinjauan 14 Hari",
       radar: "Radar",
       radarFor: (name) => `Radar untuk ${name}`,
     },
     nextHours: (count) => `${count} jam seterusnya`,
-    tile: {
-      unavailable: "Keadaan tidak tersedia buat masa ini.",
-      next24: "24 j seterusnya",
-      rain: "Hujan",
-      overNext24: (low, high) => `${low} hingga ${high} sepanjang 24 jam seterusnya`,
-    },
     overview: {
-      allClear: "Semuanya selamat.",
-      noActive: (where) => `Tiada makluman aktif di ${where}.`,
-      yourLocation: "lokasi anda",
-      yourLocations: (count) => `${count} lokasi anda`,
+      unchecked: "Tidak dapat menyemak semua makluman.",
+      uncheckedDetail: "Tiada makluman aktif dalam apa yang dapat dicapai.",
       activeAlerts: "Makluman aktif: ",
       allAlerts: "Semua Makluman",
       couldntCheck: (count) =>
@@ -231,7 +206,6 @@ export const dashboard = defineMessages(
       addLocation: "Tambah Lokasi",
       weekAhead: "Ramalan 7 Hari",
       weekTable: "Jadual seminggu ke hadapan",
-      otherLocations: "lokasi lain",
       note: "Seret kad, atau guna menunya, untuk menukar susunan.",
     },
     banner: {

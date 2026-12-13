@@ -1,11 +1,7 @@
-import { IconArrowRight } from "@tabler/icons-react";
-import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense, type CSSProperties } from "react";
 import { SectionBoundary } from "@/components/shared/section-boundary";
-import { SectionCard } from "@/components/shared/section-card";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DISMISSED_COOKIE } from "@/lib/alerts/dismissed";
 import { getForecast } from "@/lib/open-meteo/forecast";
@@ -13,16 +9,26 @@ import type { Place } from "@/lib/places";
 import { getI18n } from "@/lib/i18n/server";
 import { getPreferences } from "@/lib/preferences";
 import { hasChosenHome, homePlace } from "@/lib/preferences-core";
+import { cn } from "@/lib/utils";
 import type { Units } from "@/lib/weather/types";
 import { AddPlaceTile } from "./add-place-tile";
 import { AlertsOverview } from "./alerts-overview";
 import { DashboardHero } from "./dashboard-hero";
 import { Onboarding } from "./onboarding";
-import { MAX_TILES, PlacesGrid } from "./places-grid";
 
 // getForecast is cached, so the hero, the insights and the chart share one upstream call while
 // each streams in (and can fail) on its own.
-async function Hero({ place, units, example }: { place: Place; units: Units; example: boolean }) {
+async function Hero({
+  place,
+  units,
+  example,
+  compact,
+}: {
+  place: Place;
+  units: Units;
+  example: boolean;
+  compact: boolean;
+}) {
   const forecast = await getForecast(place.latitude, place.longitude);
   return (
     <DashboardHero
@@ -30,27 +36,14 @@ async function Hero({ place, units, example }: { place: Place; units: Units; exa
       forecast={forecast}
       units={units}
       example={example}
+      compact={compact}
     />
   );
 }
 
 function HeroSkeleton() {
-  return <Skeleton aria-hidden="true" className="h-[28rem] w-full rounded-4xl lg:h-[26rem]" />;
-}
-
-/** As many placeholders as tiles will arrive (see MAX_TILES), so the row does not reflow. */
-function TilesSkeleton({ count }: { count: number }) {
   return (
-    <ul
-      aria-hidden="true"
-      className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3"
-    >
-      {Array.from({ length: Math.min(count, MAX_TILES) }, (_, tile) => (
-        <li key={tile}>
-          <Skeleton className="h-80 w-full rounded-3xl" />
-        </li>
-      ))}
-    </ul>
+    <Skeleton aria-hidden="true" className="h-full min-h-48 w-full rounded-4xl sm:min-h-[26rem]" />
   );
 }
 
@@ -58,9 +51,12 @@ function TilesSkeleton({ count }: { count: number }) {
 const rise = (index: number) => ({ "--i": index }) as CSSProperties;
 
 /**
- * The personalised landing page, built to be read top to bottom in one pass: anything you need to
- * know across your locations, home right now, then the other locations you follow. Managing
- * and comparing places lives on /places.
+ * The personalised landing page, built to be read in one glance and to fit one screen at any size:
+ * anything you need to know across your locations (the alerts banner), then home right now, whose
+ * hero fills the rest. The other places you follow are not repeated here: the sidebar (from md) and
+ * the Locations page list them, and the banner names any that needs attention. The only thing that
+ * can follow the hero is a prompt: the first-run one, or the nudge to follow a second place.
+ * Managing and comparing places lives on /places.
  */
 export async function Dashboard({ searchParams }: { searchParams: Promise<{ manage?: string }> }) {
   const [preferences, params, { t }] = await Promise.all([
@@ -74,67 +70,56 @@ export async function Dashboard({ searchParams }: { searchParams: Promise<{ mana
 
   const { units, places } = preferences;
   const home = homePlace(preferences);
-  // The home location is the hero above, so it isn't repeated as a tile.
+  // Home is the hero; the others only matter here for the alerts banner and the prompts.
   const others = places.filter((place) => place.key !== home.key);
   const followed = [home, ...others];
-  // The alerts you closed and haven't changed since: no banner, so no placeholder for it either.
+  // The alerts you closed and haven't changed since: no banner.
   const dismissed = (await cookies()).get(DISMISSED_COOKIE)?.value;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-1 flex-col gap-2.5 sm:gap-3">
       <h1 className="sr-only">{text.title}</h1>
 
-      <div className="rise" style={rise(0)}>
+      {/* No placeholder: most visits have no alerts, and a row that flashes in and out is worse than
+          one that arrives. Hidden while it holds nothing, so it leaves no gap above the forecast. */}
+      <div className="rise [&:not(:has(>:not(template)))]:hidden" style={rise(0)}>
         <SectionBoundary title={text.alerts}>
-          <Suspense
-            fallback={
-              dismissed ? null : <Skeleton aria-hidden="true" className="h-13 w-full rounded-3xl" />
-            }
-          >
+          <Suspense fallback={null}>
             <AlertsOverview places={followed} units={units} dismissed={dismissed} />
           </Suspense>
         </SectionBoundary>
       </div>
 
-      <div className="rise" style={rise(1)}>
+      {/* It takes whatever height the screen has left, so the page is one full screen and home is
+          what fills it. */}
+      <div className="rise grid min-w-0 flex-1" style={rise(1)}>
         <SectionBoundary title={text.homeForecast}>
           <Suspense fallback={<HeroSkeleton />}>
-            <Hero place={home} units={units} example={!hasChosenHome(preferences)} />
+            <Hero
+              place={home}
+              units={units}
+              example={!hasChosenHome(preferences)}
+              // The first-run prompt below shares the screen, so the trace gives up some height.
+              compact={places.length === 0}
+            />
           </Suspense>
         </SectionBoundary>
       </div>
 
-      <div className="rise" style={rise(2)}>
-        <SectionCard
-          id="places"
-          keepPadding
-          // Darker than a normal card by night, so the near-black tiles still read as tiles on it.
-          cardClassName="dark:bg-[color-mix(in_oklab,var(--card),black_22%)]"
-          title={text.yourLocations}
-          description={text.openAnyLocation}
-          aside={
-            places.length > 0 ? (
-              <Button asChild variant="outline" size="sm">
-                <Link href="/places">
-                  {text.locations}
-                  <IconArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
-            ) : undefined
-          }
-        >
-          {places.length === 0 ? (
-            <Onboarding />
-          ) : others.length === 0 ? (
-            // Nothing to compare yet, so the way to add a place stands alone, full width.
-            <AddPlaceTile description={text.onlyHome} />
-          ) : (
-            <Suspense fallback={<TilesSkeleton count={others.length} />}>
-              <PlacesGrid places={others} units={units} />
-            </Suspense>
+      {/* The two prompts the rest of the app does not make: nothing saved yet, and only home saved.
+          Once you follow a second place there is nothing under the hero. */}
+      {others.length === 0 && (
+        <div
+          className={cn(
+            "rise min-w-0",
+            // On the shortest phones the nudge gives way to home; the first-run prompt stays.
+            places.length > 0 && "shortest:hidden",
           )}
-        </SectionCard>
-      </div>
+          style={rise(2)}
+        >
+          {places.length === 0 ? <Onboarding /> : <AddPlaceTile description={text.onlyHome} />}
+        </div>
+      )}
     </div>
   );
 }

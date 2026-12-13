@@ -12,7 +12,8 @@ import type { AlertSeverity, ForecastHazard, HazardKind } from "./types";
  *   heavy rain    ≥ 30 mm/day → advisory; ≥ 60 mm/day → warning           (daily, 7 days)
  *   gusts         ≥ 60 km/h → advisory; ≥ 90 km/h → warning                (hourly, 72 h)
  *   heat          highs ≥ 35 °C on 3+ days → advisory; ≥ 37 °C on 3+ → warning (MET Malaysia heat-wave tiers)
- *   frost         lows ≤ 0 °C → advisory; ≤ −10 °C → warning
+ *   frost         lows ≤ 0 °C → advisory; ≤ −10 °C → warning, only where a day in the window thaws
+ *   cold          lows ≤ −20 °C → advisory; ≤ −30 °C → warning
  *   snow          ≥ 5 cm/day → advisory; ≥ 20 cm/day → warning
  *   air quality   US AQI ≥ 151 → advisory; ≥ 201 → warning (EPA "Unhealthy" / "Very unhealthy")
  *
@@ -26,6 +27,7 @@ export const THRESHOLDS = {
   gusts: { advisory: 60, warning: 90 },
   heat: { advisory: 35, warning: 37, minDays: 3 },
   frost: { advisory: 0, warning: -10 },
+  cold: { advisory: -20, warning: -30 },
   snow: { advisory: 5, warning: 20 },
   aqi: { advisory: 151, warning: 201 },
 } as const;
@@ -97,7 +99,7 @@ function windows<T extends { time: string } | { date: string }>(
 
 /**
  * Finds hazards in a forecast: storms, intense rain and gusts from the next 72 hourly values;
- * heavy rain, heat, frost and snow from the next 7 daily values; air quality from its reading.
+ * heavy rain, heat, frost, cold and snow from the next 7 daily values; air quality from its reading.
  * Pure and deterministic, so every threshold is unit-tested.
  */
 export function detectHazards(
@@ -187,6 +189,14 @@ export function detectHazards(
     });
   }
 
+  // Frost is news where the ground is not already frozen: icy roads, plants, pipes. Somewhere that
+  // never rises above freezing all week (a polar station, a winter summit) it would fire every day
+  // and say nothing, so it is left out there. Cold that endangers a person is its own hazard, and a
+  // night that reaches it is named as that, not as frost too.
+  const thaws = daily.some((d) => d.temperatureMax > 0);
+  const coldLevel = (min: number): Level =>
+    min <= THRESHOLDS.cold.warning ? 2 : min <= THRESHOLDS.cold.advisory ? 1 : 0;
+
   hazards.push(
     ...windows(daily, {
       kind: "frost",
@@ -194,11 +204,21 @@ export function detectHazards(
       granularity: "day",
       pick: "min",
       level: (d) =>
-        d.temperatureMin <= THRESHOLDS.frost.warning
-          ? 2
-          : d.temperatureMin <= THRESHOLDS.frost.advisory
-            ? 1
-            : 0,
+        !thaws || coldLevel(d.temperatureMin) > 0
+          ? 0
+          : d.temperatureMin <= THRESHOLDS.frost.warning
+            ? 2
+            : d.temperatureMin <= THRESHOLDS.frost.advisory
+              ? 1
+              : 0,
+      value: (d) => d.temperatureMin,
+    }),
+    ...windows(daily, {
+      kind: "cold",
+      metric: "min-temp",
+      granularity: "day",
+      pick: "min",
+      level: (d) => coldLevel(d.temperatureMin),
       value: (d) => d.temperatureMin,
     }),
     ...windows(daily, {

@@ -132,7 +132,9 @@ export function SkyScene({ scene, className }: { scene: Scene; className?: strin
           key={i}
           viewBox="0 0 44 31"
           className={cn(
-            "absolute h-auto motion-safe:animate-[sky-drift_ease-in-out_infinite_alternate]",
+            // The flat base dissolves into the sky: a hard edge there reads as a line ruled behind
+            // whatever number or sentence it happens to cross.
+            "absolute h-auto [mask-image:linear-gradient(to_bottom,black_40%,transparent_92%)] motion-safe:animate-[sky-drift_ease-in-out_infinite_alternate]",
             layer.className,
           )}
           style={{ opacity: layer.opacity, animationDuration: `${layer.duration}s` }}

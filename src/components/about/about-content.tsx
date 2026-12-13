@@ -72,7 +72,13 @@ export function AboutContent() {
       a.heat(T.heat.warning, T.heat.minDays),
       a.basis.daily7,
     ],
-    [a.names.frost, a.frostLows(T.frost.advisory), a.frostLows(T.frost.warning), a.basis.daily7],
+    [
+      a.names.frost,
+      a.frostThaw(a.frostLows(T.frost.advisory)),
+      a.frostLows(T.frost.warning),
+      a.basis.daily7,
+    ],
+    [a.names.cold, a.frostLows(T.cold.advisory), a.frostLows(T.cold.warning), a.basis.daily7],
     [
       a.names.snow,
       a.inADay(`≥ ${T.snow.advisory} cm`),

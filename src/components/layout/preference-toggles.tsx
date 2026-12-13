@@ -1,13 +1,8 @@
 "use client";
 
-import {
-  IconDeviceDesktop,
-  IconDownload,
-  IconLanguage,
-  IconMoon,
-  IconSun,
-} from "@tabler/icons-react";
-import { useTheme } from "next-themes";
+import { IconSunMoon, IconDownload, IconLanguage, IconMoon, IconSun } from "@tabler/icons-react";
+import { useTheme } from "@/components/theme/theme-provider";
+import { parseChoice } from "@/lib/theme/auto";
 import { useOptimistic, useSyncExternalStore, useTransition } from "react";
 import { toast } from "sonner";
 import { setLanguage, setUnits } from "@/app/actions";
@@ -69,7 +64,10 @@ export function UnitsToggle({ units }: { units: Units | null }) {
   );
 }
 
-/** System, light or dark, as shadcn's mode toggle: one button, a menu of three. */
+/**
+ * Light, dark or "Auto (Time)", as shadcn's mode toggle: one button, a menu of three. Auto is the
+ * default and follows sunrise and sunset at the home location; the other two override it.
+ */
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
   const t = useMessages();
@@ -92,8 +90,8 @@ export function ThemeToggle() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuRadioGroup
-          value={mounted ? (theme ?? "system") : ""}
-          onValueChange={(value) => setTheme(value)}
+          value={mounted ? theme : ""}
+          onValueChange={(value) => setTheme(parseChoice(value))}
         >
           <DropdownMenuRadioItem value="light">
             <IconSun aria-hidden="true" />
@@ -103,9 +101,9 @@ export function ThemeToggle() {
             <IconMoon aria-hidden="true" />
             {t.nav.dark}
           </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="system">
-            <IconDeviceDesktop aria-hidden="true" />
-            {t.nav.system}
+          <DropdownMenuRadioItem value="auto">
+            <IconSunMoon aria-hidden="true" />
+            {t.nav.auto}
           </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useTheme } from "next-themes";
+import { useTheme } from "@/components/theme/theme-provider";
 import { useEffect, useRef, useState } from "react";
 import {
   IconAlertTriangle,
@@ -114,14 +114,19 @@ export function SearchCommand({
   const [notice, setNotice] = useState("");
   const online = useOnlineStatus();
 
-  const { resolvedTheme, setTheme } = useTheme();
+  const { resolvedTheme, autoTheme, setTheme } = useTheme();
 
   // Read through a ref so the key listener (registered once) always flips from the current theme.
   const toggleThemeRef = useRef(() => {});
   const locateRef = useRef<() => void>(() => {});
   useEffect(() => {
-    toggleThemeRef.current = () => setTheme(resolvedTheme === "dark" ? "light" : "dark");
-  }, [resolvedTheme, setTheme]);
+    toggleThemeRef.current = () => {
+      const next = resolvedTheme === "dark" ? "light" : "dark";
+      // Flipping back to what the time of day calls for goes back to following it, so a quick look
+      // at the other theme does not pin this one for good.
+      setTheme(next === autoTheme ? "auto" : next);
+    };
+  }, [resolvedTheme, autoTheme, setTheme]);
 
   const query = normalizeQuery(input);
   const searchable = query.length >= MIN_QUERY_LENGTH;

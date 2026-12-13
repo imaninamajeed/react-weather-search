@@ -7,7 +7,7 @@ export default function Home(props: PageProps<"/dashboard">) {
     <main
       data-wide
       id="main"
-      className="mx-auto w-full max-w-(--page-max) flex-1 px-4 pt-2 pb-6 md:pt-4"
+      className="mx-auto flex w-full max-w-(--page-max) flex-1 flex-col px-4 pt-2 pb-2 md:pt-4 md:pb-4"
     >
       <Suspense fallback={<PlaceSkeleton />}>
         <Dashboard searchParams={props.searchParams} />

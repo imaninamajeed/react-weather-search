@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectNoSeriousViolations, mockMapNetwork, seedPlaces } from "./helpers";
+import { expectNoSeriousViolations, mockMapNetwork, seedPlaces, pinTheme } from "./helpers";
 
 test.use({
   launchOptions: {
@@ -24,7 +24,7 @@ const PAGES = [
 for (const scheme of ["light", "dark"] as const) {
   for (const [name, path] of PAGES) {
     test(`${name} has no serious accessibility violations (${scheme})`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: scheme });
+      await pinTheme(page, scheme);
       await mockMapNetwork(page);
       await page.goto(path);
       await page.waitForLoadState("networkidle");
@@ -48,7 +48,7 @@ for (const scheme of ["light", "dark"] as const) {
     baseURL,
   }) => {
     await seedPlaces(context, baseURL!);
-    await page.emulateMedia({ colorScheme: scheme });
+    await pinTheme(page, scheme);
     await page.goto("/places");
     await page.getByRole("tab", { name: /Saved Locations/ }).waitFor();
     await page.waitForLoadState("networkidle");

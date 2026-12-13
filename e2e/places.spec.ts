@@ -17,8 +17,8 @@ test("search finds a city from the keyboard and shows its own local time", async
 
   await expect(page).toHaveURL(/\/place\/1850147-tokyo$/);
   await expect(page.getByRole("heading", { level: 1, name: "Tokyo" })).toBeVisible();
-  // Timezone comes from the forecast, not from the viewer's browser.
-  await expect(page.getByText(/local time \(UTC\+9\)/)).toBeVisible();
+  // The place's own day and time, above its name.
+  await expect(page.getByText(/^\w+day \d{1,2}:\d{2}\s?[ap]m$/i).first()).toBeVisible();
 });
 
 test("search explains an empty result and an upstream failure", async ({ page }) => {
@@ -51,15 +51,20 @@ test("saving, setting home, reordering and removing with undo", async ({ page })
   await page.getByRole("tab", { name: /Saved Locations/ }).click();
   await expect(page.getByRole("button", { name: "7-day details for Tokyo" })).toBeVisible();
 
-  // Make Tokyo the home place: it moves to the Home tab, leads the dashboard, and is no longer
-  // repeated as a card there.
+  // Make Tokyo the home place: it moves to the Home tab and leads the dashboard. At this width the
+  // dashboard has no cards: the sidebar lists the places.
   await page.getByRole("button", { name: "Actions for Tokyo" }).click();
   await page.getByRole("menuitem", { name: "Set as Home" }).click();
   // Let the action finish before navigating away, or it is cancelled mid-flight.
   await expect(page.getByText("Tokyo is now your home")).toBeVisible();
   await page.goto("/dashboard");
   await expect(page.getByRole("heading", { level: 2, name: "Tokyo" }).first()).toBeVisible();
-  await expect(page.locator("article:visible h3")).toHaveText(["Subang Jaya"]);
+  await expect(page.locator("article:visible")).toHaveCount(0);
+  await expect(
+    page.getByRole("navigation", { name: "Your Locations" }).getByRole("link", {
+      name: /Subang Jaya/,
+    }),
+  ).toBeVisible();
 
   // Remove, then undo: the place returns to the saved list.
   await page.goto("/places");
@@ -98,20 +103,64 @@ test.describe("dashboard versus places", () => {
     await seedPlaces(context, baseURL!);
   });
 
-  test("the dashboard is a glance: no home repeat, no management, no comparison table", async ({
+  test("the dashboard is a glance: home only beside the sidebar, no management, no comparison table", async ({
     page,
   }) => {
+    // A common laptop: the narrowest screen where all 24 hours fit beside the sidebar.
+    await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto("/dashboard");
-    // Subang Jaya is home (the hero), so only Tokyo is a status card.
-    await expect(page.locator("article:visible h3")).toHaveText(["Tokyo"]);
+    const main = page.getByRole("main");
+    // Subang Jaya is home (the hero). The sidebar already lists Tokyo with its weather, so the
+    // dashboard has no Saved Locations section, and needs no link to manage the list.
+    await expect(main.getByRole("heading", { level: 2, name: "Subang Jaya" })).toBeVisible();
+    await expect(page.locator("article:visible")).toHaveCount(0);
+    await expect(main.getByRole("heading", { name: "Saved Locations" })).toHaveCount(0);
+    await expect(main.getByRole("link", { name: "Manage Locations", exact: true })).toHaveCount(0);
+    await expect(
+      page.getByRole("navigation", { name: "Your Locations" }).getByRole("link", { name: /Tokyo/ }),
+    ).toBeVisible();
     await expect(page.getByRole("button", { name: /^Move / })).toHaveCount(0);
     await expect(page.getByRole("tab", { name: /Saved Locations/ })).toHaveCount(0);
+    // All 24 hours of the trace, with nothing to swipe to.
+    const trace = main.getByRole("group", { name: "Next 24 hours" });
+    await expect(trace.getByRole("listitem")).toHaveCount(24);
+    expect(await trace.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    // One screen: nothing to scroll to.
+    expect(
+      await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight),
+    ).toBe(0);
+  });
 
-    await page
-      .getByRole("main")
-      .getByRole("link", { name: "Manage Locations", exact: true })
-      .click();
-    await expect(page).toHaveURL(/\/places$/);
+  test.describe("on a phone", () => {
+    test.use({ viewport: { width: 390, height: 844 } });
+
+    test("the dashboard is home on one screen, and the other places are a tab away", async ({
+      page,
+    }) => {
+      await page.goto("/dashboard");
+      const main = page.getByRole("main");
+      // Home only, here too: no rows of other places under the hero.
+      await expect(main.getByRole("heading", { level: 2, name: "Subang Jaya" })).toBeVisible();
+      await expect(page.locator("article")).toHaveCount(0);
+      await expect(main.getByRole("link", { name: "Tokyo" })).toHaveCount(0);
+      // The hero's hours are six plain columns, and the page does not scroll.
+      await expect(
+        main.getByRole("list", { name: "Next 6 hours" }).getByRole("listitem"),
+      ).toHaveCount(6);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight),
+      ).toBeLessThanOrEqual(0);
+
+      // One way on from the hero; the list of places is the Locations tab.
+      await expect(main.getByRole("link", { name: "Full Forecast" })).toBeVisible();
+      await expect(main.getByRole("link", { name: "14-Day Outlook" })).toBeHidden();
+      await page
+        .getByRole("navigation")
+        .getByRole("link", { name: "Locations", exact: true })
+        .last()
+        .click();
+      await expect(page).toHaveURL(/\/places$/);
+    });
   });
 
   test("the places page manages and compares", async ({ page }) => {

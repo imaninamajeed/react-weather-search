@@ -2,7 +2,6 @@ import {
   IconArrowRight,
   IconCloudRain,
   IconDroplet,
-  IconHome,
   IconMapPin,
   IconTemperature,
   IconWind,
@@ -14,7 +13,7 @@ import { SkyScene } from "@/components/shared/sky-scene";
 import { WeatherIcon } from "@/components/shared/weather-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatPlaceSubtitle, formatUtcOffset, formatWeekdayClock } from "@/lib/format";
+import { formatPlaceSubtitle, formatWeekdayClock } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
 import { placeHref, type Place } from "@/lib/places";
 import { compassPoint, convertTemperature, formatSpeed, formatTemperature } from "@/lib/units";
@@ -42,7 +41,7 @@ export async function HomeCard({
 }: {
   place: Place;
   units: Units;
-  /** No home chosen yet: this is the default city, badged "Example", not "Home". */
+  /** No home chosen yet: this is the default city, so it is badged "Example". */
   example?: boolean;
   manage?: { isFirst: boolean; isLast: boolean };
 }) {
@@ -63,18 +62,14 @@ export async function HomeCard({
         {scene && <SkyScene scene={scene} />}
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <Badge variant="secondary">
-              {example ? <IconMapPin aria-hidden="true" /> : <IconHome aria-hidden="true" />}
-              {example ? t.dashboard.hero.example : t.dashboard.hero.home}
-            </Badge>
-            {current && forecast && (
-              <p className="label-caps">
-                {t.dashboard.hero.localTime(
-                  formatWeekdayClock(current.time, locale),
-                  formatUtcOffset(forecast.utcOffsetSeconds),
-                )}
-              </p>
+            {/* It sits on the Home tab, so only a city you did not choose needs a label. */}
+            {example && (
+              <Badge variant="secondary">
+                <IconMapPin aria-hidden="true" />
+                {t.dashboard.hero.example}
+              </Badge>
             )}
+            {current && <p className="label-caps">{formatWeekdayClock(current.time, locale)}</p>}
             <HazardBadge alerts={alerts} />
           </div>
           <h3 className="mt-5 font-heading text-5xl leading-[0.95] sm:text-6xl">

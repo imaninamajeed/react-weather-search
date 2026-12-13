@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { measureTextContrast, seedPlaces } from "./helpers";
+import { measureTextContrast, seedPlaces, pinTheme } from "./helpers";
 
 /*
  * The dashboard hero's text sits straight on its sky, where axe can only say "incomplete", so its
@@ -11,7 +11,7 @@ for (const scheme of ["light", "dark"] as const) {
     test(`dashboard hero contrast ${scheme} ${width}`, async ({ page, context, baseURL }) => {
       await seedPlaces(context, baseURL!);
       await page.setViewportSize({ width, height: 900 });
-      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+      await pinTheme(page, scheme, { reducedMotion: "reduce" });
       await page.goto("/dashboard");
       const { measured, failures } = await measureTextContrast(
         page,
