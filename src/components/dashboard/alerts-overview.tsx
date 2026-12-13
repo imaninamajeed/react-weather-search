@@ -126,38 +126,40 @@ export async function AlertsOverview({
         {t.dashboard.alerts}
       </h2>
       <DismissibleAlerts signature={signature}>
-        {/* Tinted by the most serious alert, so it is read before the forecast it sits above. */}
+        {/* Tinted by the most serious alert, so it is read before the forecast it sits above. On a
+            phone it sits right against the hero, so it is a slim strip there (no glow, no pulse,
+            body type): the colour and the icon carry the severity, and home keeps the screen. */}
         <Card
           size="sm"
           className={cn(
-            "min-h-13 justify-center gap-0 py-0",
+            "min-h-13 justify-center gap-0 py-0 max-sm:min-h-11",
             hasWarning
-              ? "bg-warning/10 shadow-[0_0_40px_-16px_var(--warning)] ring-warning/40"
+              ? "bg-warning/10 ring-warning/40 sm:shadow-[0_0_40px_-16px_var(--warning)]"
               : "bg-advisory/15 ring-advisory/50",
           )}
         >
           {/* One line at every width: how many, the chips that fit (none on a phone, one below lg,
               two from there), and the way to the rest. Nothing wraps; a long title is cut short. */}
-          <CardContent className="flex items-center gap-x-4 py-2 pr-12 max-sm:gap-x-2">
+          <CardContent className="flex items-center gap-x-4 py-2 pr-12 max-sm:gap-x-2 max-sm:py-1.5">
             {/* How serious, and how many. */}
-            <div className="flex min-w-0 items-center gap-3 max-sm:flex-1">
+            <div className="flex min-w-0 items-center gap-3 max-sm:flex-1 max-sm:gap-2">
               <span
                 aria-hidden="true"
                 className={cn(
-                  "relative grid size-8 shrink-0 place-items-center rounded-full",
+                  "relative grid size-8 shrink-0 place-items-center rounded-full max-sm:size-6",
                   hasWarning
                     ? "bg-warning text-warning-foreground"
                     : "bg-advisory text-advisory-foreground",
                 )}
               >
                 {hasWarning && (
-                  <span className="absolute inset-0 rounded-full bg-warning/50 motion-safe:animate-ping" />
+                  <span className="absolute inset-0 rounded-full bg-warning/50 motion-safe:animate-ping max-sm:hidden" />
                 )}
-                <SeverityIcon className="relative size-4" />
+                <SeverityIcon className="relative size-4 max-sm:size-3.5" />
               </span>
               <p className="min-w-0 truncate">
                 <span className="sr-only">{text.activeAlerts}</span>
-                <span className="font-heading text-lg leading-tight font-medium whitespace-nowrap max-sm:text-base">
+                <span className="font-heading text-lg leading-tight font-medium whitespace-nowrap max-sm:font-sans max-sm:text-sm">
                   {headline}
                 </span>
               </p>
