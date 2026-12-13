@@ -26,11 +26,13 @@ export const alerts = defineMessages(
     },
     filter: {
       label: "Filter Alerts",
-      all: (count: number) => `All Alerts (${count})`,
-      official: (count: number) => `Official Warnings (${count})`,
+      all: (count: number) => `All (${count})`,
+      warnings: (count: number) => `Warnings (${count})`,
+      advisories: (count: number) => `Advisories (${count})`,
+      official: (count: number) => `Official (${count})`,
     },
     item: {
-      official: (issuer: string) => `Official · ${issuer}`,
+      official: (issuer: string) => `Official: ${issuer}`,
       forecastSignal: "Forecast Signal",
       fullNotice: "Full Notice",
       source: (issuer: string) => `Source: ${issuer}`,
@@ -47,13 +49,8 @@ export const alerts = defineMessages(
       noActive: (where: string) => `No active alerts across ${where}.`,
       incomplete:
         "Nothing active in what we could reach, but some checks didn't finish. Details are below.",
-      acrossAll: (where: string) => `Across all of ${where}.`,
-      atYourLocation: "At your location.",
-      inSome: (count: number, where: string) => `In ${count} of ${where}.`,
       yourLocation: "your location",
       yourLocations: (count: number) => `your ${count} locations`,
-      warnings: "Warnings",
-      advisories: "Advisories",
       locationsChecked: "Locations checked",
     },
     next: {
@@ -74,10 +71,19 @@ export const alerts = defineMessages(
       forecastSignal: "Our own check of the forecast against set thresholds.",
     },
     view: {
-      noOfficial: "No official warnings right now.",
-      noOfficialDetail: "Forecast signals are listed under All alerts.",
+      empty: {
+        warnings: { title: "No warnings right now.", detail: "Advisories are listed under All." },
+        advisories: { title: "No advisories right now.", detail: "Warnings are listed under All." },
+        official: {
+          title: "No official warnings right now.",
+          detail: "Forecast signals are listed under All.",
+        },
+      },
       allAlerts: "All Alerts",
       about: "About These Alerts",
+      list: "By Location",
+      collapse: (name: string) => `Collapse ${name}`,
+      expand: (name: string) => `Expand ${name}`,
       count: (count: number) => `${count} ${count === 1 ? "alert" : "alerts"}`,
     },
   },
@@ -105,11 +111,13 @@ export const alerts = defineMessages(
     },
     filter: {
       label: "Tapis Makluman",
-      all: (count) => `Semua Makluman (${count})`,
-      official: (count) => `Amaran Rasmi (${count})`,
+      all: (count) => `Semua (${count})`,
+      warnings: (count) => `Amaran (${count})`,
+      advisories: (count) => `Nasihat (${count})`,
+      official: (count) => `Rasmi (${count})`,
     },
     item: {
-      official: (issuer) => `Rasmi · ${issuer}`,
+      official: (issuer) => `Rasmi: ${issuer}`,
       forecastSignal: "Isyarat Ramalan",
       fullNotice: "Notis Penuh",
       source: (issuer) => `Sumber: ${issuer}`,
@@ -126,13 +134,8 @@ export const alerts = defineMessages(
       noActive: (where) => `Tiada makluman aktif di ${where}.`,
       incomplete:
         "Tiada yang aktif dalam apa yang dapat kami capai, tetapi sebahagian semakan tidak selesai. Butirannya di bawah.",
-      acrossAll: (where) => `Di seluruh ${where}.`,
-      atYourLocation: "Di lokasi anda.",
-      inSome: (count, where) => `Di ${count} daripada ${where}.`,
       yourLocation: "lokasi anda",
       yourLocations: (count) => `${count} lokasi anda`,
-      warnings: "Amaran",
-      advisories: "Nasihat",
       locationsChecked: "Lokasi yang disemak",
     },
     next: {
@@ -153,10 +156,25 @@ export const alerts = defineMessages(
       forecastSignal: "Semakan ramalan oleh kami sendiri berdasarkan ambang yang ditetapkan.",
     },
     view: {
-      noOfficial: "Tiada amaran rasmi buat masa ini.",
-      noOfficialDetail: "Isyarat ramalan disenaraikan di bawah Semua makluman.",
+      empty: {
+        warnings: {
+          title: "Tiada amaran buat masa ini.",
+          detail: "Nasihat disenaraikan di bawah Semua.",
+        },
+        advisories: {
+          title: "Tiada nasihat buat masa ini.",
+          detail: "Amaran disenaraikan di bawah Semua.",
+        },
+        official: {
+          title: "Tiada amaran rasmi buat masa ini.",
+          detail: "Isyarat ramalan disenaraikan di bawah Semua.",
+        },
+      },
       allAlerts: "Semua Makluman",
       about: "Tentang Makluman Ini",
+      list: "Mengikut Lokasi",
+      collapse: (name) => `Kuncupkan ${name}`,
+      expand: (name) => `Kembangkan ${name}`,
       count: (count) => `${count} makluman`,
     },
   },

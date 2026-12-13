@@ -41,8 +41,8 @@ async function CardBody({ place, units }: { place: Place; units: Units }) {
         </p>
       </div>
       <p className="mt-3 text-sm text-muted-foreground">
-        {t.common.high} {formatTemperature(today.temperatureMax, units)} · {t.common.low}{" "}
-        {formatTemperature(today.temperatureMin, units)} ·{" "}
+        {t.common.high} {formatTemperature(today.temperatureMax, units)} / {t.common.low}{" "}
+        {formatTemperature(today.temperatureMin, units)},{" "}
         {t.dashboard.stats.rain(today.precipitationProbabilityMax)}
       </p>
     </>

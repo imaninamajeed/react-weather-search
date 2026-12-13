@@ -112,7 +112,7 @@ export async function HomeCard({
                 </p>
                 <p className="mt-2 text-lg">{weather.label}</p>
                 <p className="tnum text-sm text-muted-foreground">
-                  {t.common.high} {formatTemperature(today.temperatureMax, units)} · {t.common.low}{" "}
+                  {t.common.high} {formatTemperature(today.temperatureMax, units)} / {t.common.low}{" "}
                   {formatTemperature(today.temperatureMin, units)}
                 </p>
               </div>

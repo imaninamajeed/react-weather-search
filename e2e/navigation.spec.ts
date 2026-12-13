@@ -162,6 +162,12 @@ test.describe("mobile", () => {
     await tabs.getByRole("link", { name: "Map" }).click();
     await expect(page).toHaveURL(/\/map$/);
     await expect(tabs.getByRole("link", { name: "Map" })).toHaveAttribute("aria-current", "page");
+
+    // About has a tab of its own, the fifth, since a phone has no sidebar footer for it.
+    await expect(tabs.getByRole("link")).toHaveCount(5);
+    await tabs.getByRole("link", { name: "About" }).click();
+    await expect(page).toHaveURL(/\/about$/);
+    await expect(tabs.getByRole("link", { name: "About" })).toHaveAttribute("aria-current", "page");
   });
 
   test("the tab bar doesn't cover the end of the page or add horizontal scroll", async ({

@@ -4,9 +4,8 @@ import { skyPreset, type SkyPalette } from "@/lib/weather/sky";
 import { cn } from "@/lib/utils";
 
 /**
- * The banner that opens a top-level page (Alerts, Locations, Map), painted with a sky that sets the
- * page's mood: the Alerts page's follows what is active (a storm for warnings, rain for advisories,
- * a clear day when all is quiet), the others are fixed. A label, a headline and a line of lead on the
+ * The banner that opens a top-level page (Locations, Map, and Alerts when nothing is active),
+ * painted with a sky that sets the page's mood. A label, a headline and a line of lead on the
  * left, with room under them for the page's own controls (`children`), and something on the right
  * (`aside`: figures, or an illustration). On a phone it is deliberately short (smaller headline and
  * figures), because the page's content, not its banner, should fill the first screen. The sky is

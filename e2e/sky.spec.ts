@@ -36,7 +36,8 @@ for (const scheme of ["light", "dark"] as const) {
 
   test(`page banners read in ${scheme}`, async ({ page }) => {
     await pinTheme(page, scheme, { reducedMotion: "reduce" });
-    for (const path of ["/alerts", "/places", "/map"]) {
+    // Alerts has a banner only when nothing is active, which the mocked feeds never are.
+    for (const path of ["/places", "/map"]) {
       for (const size of [SIZES[0], SIZES[2]]) {
         await page.setViewportSize(size);
         await page.goto(path);

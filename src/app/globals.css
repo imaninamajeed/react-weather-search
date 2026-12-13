@@ -83,7 +83,7 @@
  * feels-like, the three weather models) indistinguishable, so these keep distinct hues. They were
  * checked with the dataviz palette validator against this theme's card surfaces in both modes
  * (lightness band, chroma floor, CVD separation, contrast; all-pairs for the three model lines):
- *   1 temperature (magenta) · 2 feels-like (amber) · 3 rain (blue) · 4 wind (green) · 5 gusts (violet)
+ *   1 temperature (magenta), 2 feels-like (amber), 3 rain (blue), 4 wind (green), 5 gusts (violet)
  *
  * Surfaces carry a faint cool sky tint (light: off-white, dark: deep navy) and the primary action is
  * a calm sky blue. Every text pair was checked at 4.5:1 or better: primary-foreground on primary is

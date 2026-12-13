@@ -32,7 +32,7 @@ export function SidebarCredits() {
         >
           Imanina
         </a>
-        {" · "}
+        {" / "}
         <a
           href="https://github.com/imaninamajeed"
           className={linkClass}

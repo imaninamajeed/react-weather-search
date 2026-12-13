@@ -20,16 +20,23 @@ import {
 import { useMessages } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
-/** What the alert labels mean, kept out of sight until asked for: a tab-like button that opens a dialog. */
+/**
+ * What the alert labels mean, kept out of sight until asked for: a tab-like button that opens a
+ * dialog. On a phone it is the icon alone, so it never crowds the page title it sits beside.
+ */
 export function ReadingAlertsDialog({ className }: { className?: string }) {
   const t = useMessages();
   const text = t.alerts.reading;
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className={cn("rounded-full", className)}>
+        <Button
+          variant="outline"
+          size="sm"
+          className={cn("shrink-0 rounded-full max-sm:size-9 max-sm:px-0", className)}
+        >
           <IconHelpCircle aria-hidden="true" />
-          {text.title}
+          <span className="max-sm:sr-only">{text.title}</span>
         </Button>
       </DialogTrigger>
       <DialogContent>

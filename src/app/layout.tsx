@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Isobar", statusBarStyle: "default" },
   title: {
     default: "Isobar — weather, alerts and forecast confidence",
-    template: "%s · Isobar",
+    template: "%s | Isobar",
   },
   description:
     "Forecasts, severe-weather alerts, forecast confidence, 30-year climate comparison and live radar for the locations you care about.",

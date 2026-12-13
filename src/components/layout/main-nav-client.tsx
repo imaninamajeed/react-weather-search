@@ -2,6 +2,7 @@
 
 import {
   IconAlertTriangle,
+  IconInfoCircle,
   IconLayoutDashboard,
   IconListDetails,
   IconMap,
@@ -16,7 +17,7 @@ import { cn } from "@/lib/utils";
 export interface Destination {
   href: string;
   /** Names the destination in `nav` (see lib/i18n/messages/nav). */
-  label: "dashboard" | "alerts" | "locations" | "map";
+  label: "dashboard" | "alerts" | "locations" | "map" | "about";
   icon: ReactNode;
   /** Match only this exact path, instead of this path and everything below it. */
   exact?: boolean;
@@ -34,6 +35,17 @@ export const DESTINATIONS: Destination[] = [
   { href: "/map", label: "map", icon: <IconMap aria-hidden="true" /> },
 ];
 
+/**
+ * About is a tab of its own on a phone, where there is no sidebar footer to hold it. It is not one of
+ * the app's four destinations, so the sidebar and the "where next" list leave it out.
+ */
+const ABOUT: Destination = {
+  href: "/about",
+  label: "about",
+  icon: <IconInfoCircle aria-hidden="true" />,
+};
+const TABS = [...DESTINATIONS, ABOUT];
+
 /** The destination's name in the visitor's language. */
 export const destinationLabel = (destination: Destination, t: Messages) => t.nav[destination.label];
 
@@ -44,7 +56,10 @@ export function isActive(destination: Destination, pathname: string | null) {
     : pathname === destination.href || pathname.startsWith(`${destination.href}/`);
 }
 
-/** The destinations as a bottom tab bar, for phones; from md up the sidebar lists them instead. */
+/**
+ * The destinations and About as a bottom tab bar, for phones; from md up the sidebar lists them
+ * instead. Five share the width, so a long label (Malay's "Papan Pemuka") may take two lines.
+ */
 export function MainNavView({
   pathname,
 }: {
@@ -57,8 +72,8 @@ export function MainNavView({
       aria-label={t.nav.main}
       className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 backdrop-blur md:hidden"
     >
-      <ul className="mx-auto grid h-16 max-w-xl grid-cols-4">
-        {DESTINATIONS.map((destination) => {
+      <ul className="mx-auto grid h-16 max-w-xl grid-cols-5">
+        {TABS.map((destination) => {
           const active = isActive(destination, pathname);
           return (
             <li key={destination.href} className="flex">
@@ -66,7 +81,7 @@ export function MainNavView({
                 href={destination.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex flex-1 flex-col items-center justify-center gap-0.5 text-xs transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-hidden [&_svg]:size-5 [&_svg]:shrink-0",
+                  "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-xs leading-tight transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-hidden [&_svg]:size-5 [&_svg]:shrink-0",
                   active
                     ? "font-medium text-foreground"
                     : "text-muted-foreground hover:text-foreground",

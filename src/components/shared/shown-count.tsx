@@ -36,7 +36,7 @@ export function ShownCount({
         {t.common.showing} <span className="font-medium text-foreground">{shown}</span>{" "}
         {t.common.showingOf} {total}
         {noun ? ` ${noun}` : ""}
-        {order ? ` · ${order}` : ""}
+        {order ? `, ${order}` : ""}
       </span>
       <span aria-hidden="true" className="flex gap-0.5">
         {Array.from({ length: ticks }, (_, index) => (

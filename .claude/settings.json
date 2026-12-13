@@ -1,7 +1,5 @@
 {
   "permissions": {
-    "allow": [
-      "ClaudeInChromeDomain(localhost:3000)"
-    ]
+    "allow": ["ClaudeInChromeDomain(localhost:3000)"]
   }
 }
