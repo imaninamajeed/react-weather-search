@@ -80,7 +80,7 @@ test.describe("alerts", () => {
 
     await alerts.getByRole("link", { name: "All Alerts" }).click();
     await expect(page).toHaveURL(/\/alerts$/);
-    await expect(page.getByRole("link", { name: "All Alerts (4)" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "All (4)" })).toBeVisible();
   });
 
   test("the alerts page lists everything by place, under tabs that narrow it", async ({
@@ -135,7 +135,8 @@ test.describe("alerts", () => {
     await expect(page).toHaveURL(/\?show=official$/);
     await expect(page.getByText("Thunderstorms Warning")).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Tokyo" })).toHaveCount(0);
-    await expect(page.getByText("Forecast Signal")).toHaveCount(0);
+    // Exact, so the source note's "Forecast signals" below the list is not counted.
+    await expect(page.getByText("Forecast Signal", { exact: true })).toHaveCount(0);
   });
 
   for (const viewport of [
