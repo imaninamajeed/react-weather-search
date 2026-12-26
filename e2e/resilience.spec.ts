@@ -72,3 +72,15 @@ test("a forecast outage keeps the place: its name, its tabs and its buttons", as
   // A server log reference means nothing to a visitor.
   await expect(page.getByText(/^Reference:/)).toHaveCount(0);
 });
+
+test("an outage on the outlook keeps its title and tabs too", async ({ page }) => {
+  await page.goto("/place/56.78,10/outlook");
+  await expect(page.getByRole("heading", { level: 1, name: /56\.78°N/ })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "The Forecast Didn't Load" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Try Again" })).toBeVisible();
+  const tabs = page.getByRole("navigation", { name: "Location Sections" });
+  await expect(tabs.getByRole("link", { name: "Outlook" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByText(/^Reference:/)).toHaveCount(0);
+});

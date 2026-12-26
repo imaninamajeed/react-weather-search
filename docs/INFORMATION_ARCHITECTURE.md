@@ -96,6 +96,10 @@ Problems found when walking the app, and what changed.
 | A place's hero took 790px of a phone's 844 and ended in an hour strip; its warning sat a screen below | Anything dangerous wasn't on the first screen, and the hours came before it                | The number beside the name, the buttons under it, the hours drawn once in Next 48 Hours |
 | A forecast outage turned a place's page into the app's error screen (a storm cloud, a log reference)  | The place, its tabs and Save vanished, and the art read as a forecast                      | The page keeps the place's name, tabs and buttons, with a plain panel and Try Again     |
 | A tablet's breadcrumb ran its last crumb into the search box, and "Forecast" showed twice             | The trail spelled out four levels in about 200px, the last one the tabs already said       | The view is not a crumb; below xl the trail folds to "… › _Place_"                      |
+| Outlook and Climate opened with a sky banner ("Plan Ahead", the place, a sentence of purpose)         | It restated the tab and the card titles; a phone saw 4 of the 14 days                      | A plain title, the place's name and where it is, as on Alerts and Locations             |
+| The 14-day list's temperature bars shrank to nothing on a phone and 30px on a large screen            | Fixed columns for day, rain and confidence took the whole row                              | The rain chance under the icon below 36rem; confidence as dots, keyed once above        |
+| A forecast outage on Outlook was the app's error screen, as on Forecast before it                     | The tabs and the place's name vanished on one tab but not the other                        | The same in-place panel as Forecast, under the title and tabs                           |
+| The tabs sat 24px lower on Outlook and Climate than on Forecast                                       | The row you had just tapped moved under your finger                                        | One page frame for all three views                                                      |
 
 ## Principles that shaped this
 

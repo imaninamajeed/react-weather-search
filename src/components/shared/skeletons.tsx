@@ -14,6 +14,16 @@ export function HeroSkeleton() {
   );
 }
 
+/** A place sub-page's plain title: its name and where it is (see SubpageHeader). */
+function TitleSkeleton() {
+  return (
+    <div aria-hidden="true" className="flex flex-wrap items-end gap-x-4 gap-y-2 pt-1 sm:pt-2">
+      <Skeleton className="h-9 w-56 sm:h-12" />
+      <Skeleton className="h-4 w-36" />
+    </div>
+  );
+}
+
 export function ChartSkeleton() {
   return <Skeleton aria-hidden="true" className="h-64 w-full" />;
 }
@@ -35,8 +45,8 @@ export function TileSkeleton() {
 export function OutlookSkeleton() {
   const t = useMessages();
   return (
-    <div role="status" aria-label={t.place.outlook.loading} className="space-y-10">
-      <HeroSkeleton />
+    <div role="status" aria-label={t.place.outlook.loading} className="space-y-6">
+      <TitleSkeleton />
       <RowsSkeleton />
     </div>
   );
@@ -45,8 +55,8 @@ export function OutlookSkeleton() {
 export function HistorySkeleton() {
   const t = useMessages();
   return (
-    <div role="status" aria-label={t.place.history.loading} className="space-y-10">
-      <HeroSkeleton />
+    <div role="status" aria-label={t.place.history.loading} className="space-y-6">
+      <TitleSkeleton />
       <ChartSkeleton />
       <RowsSkeleton rows={3} />
     </div>
