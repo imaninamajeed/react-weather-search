@@ -78,7 +78,7 @@ test.describe("large phone", () => {
     await mockMapNetwork(page);
     await page.goto("/map");
     await expect(
-      page.getByRole("navigation", { name: "breadcrumb" }).getByText("Radar Map"),
+      page.getByRole("navigation", { name: "breadcrumb" }).getByText("Map", { exact: true }),
     ).toHaveAttribute("aria-current", "page");
   });
 

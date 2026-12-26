@@ -59,6 +59,11 @@
   --color-icon-fog: var(--icon-fog);
   --color-icon-cloud: var(--icon-cloud);
   --color-icon-cloud-shade: var(--icon-cloud-shade);
+  --color-radar-light: var(--radar-light);
+  --color-radar-moderate: var(--radar-moderate);
+  --color-radar-heavy: var(--radar-heavy);
+  --color-radar-intense: var(--radar-intense);
+  --color-radar-extreme: var(--radar-extreme);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -152,6 +157,17 @@
   --icon-snow: oklch(0.72 0.09 228);
   --icon-bolt: oklch(0.82 0.17 80);
   --icon-fog: oklch(0.68 0.02 245);
+
+  /*
+   * The rain radar's own colours (RainViewer's "Universal Blue" scheme, sampled from its tiles), for
+   * the map's legend. They match the radar image, which looks the same in both themes, so `.dark`
+   * keeps these values.
+   */
+  --radar-light: oklch(0.85 0.09 212);
+  --radar-moderate: oklch(0.67 0.14 234);
+  --radar-heavy: oklch(0.43 0.11 245);
+  --radar-intense: oklch(0.93 0.2 104);
+  --radar-extreme: oklch(0.83 0.17 80);
 
   --sidebar: oklch(0.975 0.01 230);
   --sidebar-foreground: oklch(0.19 0.025 252);
@@ -647,8 +663,33 @@ div.maplibregl-map .maplibregl-ctrl-attrib * {
   padding: 0.75rem 0.875rem;
   box-shadow: 0 12px 32px oklch(0 0 0 / 22%);
 }
+/* The spot pop-up's close button: 24px to see and to point at (MapLibre's own is 7px wide), with
+   room kept for it beside the text, and 44px to touch. */
+.maplibregl-map .maplibregl-popup-content:has(> .maplibregl-popup-close-button) {
+  padding-right: 2.25rem;
+}
 .maplibregl-map .maplibregl-popup-close-button {
+  top: 0.375rem;
+  right: 0.375rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  font-size: 1.25rem;
+  line-height: 1;
   color: var(--muted-foreground);
+}
+.maplibregl-map .maplibregl-popup-close-button:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+@media (pointer: coarse) {
+  .maplibregl-map .maplibregl-popup-close-button::after {
+    content: "";
+    position: absolute;
+    inset: -0.625rem;
+  }
 }
 .maplibregl-map .maplibregl-ctrl-group {
   background: var(--card);

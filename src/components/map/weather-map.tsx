@@ -2,11 +2,12 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { ExpressionSpecification, Map as MapLibreMap, Marker, Popup } from "maplibre-gl";
-import { IconPlayerPause, IconPlayerPlay } from "@tabler/icons-react";
+import { IconContrast, IconPlayerPause, IconPlayerPlay } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "@/components/theme/theme-provider";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Slider } from "@/components/ui/slider";
 import { useLocale, useMessages } from "@/lib/i18n/client";
 import { INTL_TAGS, type Locale } from "@/lib/i18n/locales";
@@ -347,32 +348,36 @@ function popupContent(
   big.append(unitMark);
   root.append(big);
 
-  if (place) {
-    // Dressed like the pin: the condition, then wind and rain as two small icon-and-number facts.
-    add("text-sm", text.feels(condition, degrees(data.apparentTemperature)));
-    const fact = (icon: string, value: string) => {
-      const item = document.createElement("span");
-      item.className = "flex items-center gap-1";
-      item.append(iconElement(icon, "size-3.5 text-primary"), value);
-      return item;
-    };
-    const facts = document.createElement("p");
-    facts.className = "flex items-center gap-3 text-xs text-muted-foreground tabular-nums";
-    facts.append(
-      fact(WIND_ICON, formatSpeed(data.windSpeed, units)),
-      fact(DROPLET_ICON, `${data.rainChance}%`),
-    );
-    root.append(facts, pillLink(placeHref(place), text.openForecast, onOpen));
-    return root;
-  }
-
+  // The condition, then wind and chance of rain as two small icon-and-number facts, as on the pins.
+  // Each icon is the visual key; its name is there for screen readers.
   add("text-sm", text.feels(condition, degrees(data.apparentTemperature)));
-  add(
-    "text-sm text-muted-foreground",
-    text.windRain(formatSpeed(data.windSpeed, units), data.rainChance),
+  const fact = (icon: string, label: string, value: string) => {
+    const item = document.createElement("span");
+    item.className = "flex items-center gap-1";
+    const name = document.createElement("span");
+    name.className = "sr-only";
+    name.textContent = `${label} `;
+    item.append(iconElement(icon, "size-3.5 text-primary"), name, value);
+    return item;
+  };
+  const facts = document.createElement("p");
+  facts.className = "flex items-center gap-3 text-xs text-muted-foreground tabular-nums";
+  // The space draws nothing between flex items, but keeps the two facts apart when read aloud.
+  facts.append(
+    fact(WIND_ICON, text.wind, formatSpeed(data.windSpeed, units)),
+    " ",
+    fact(DROPLET_ICON, text.chanceOfRain, `${data.rainChance}%`),
   );
+  root.append(facts);
+
   root.append(
-    forecastLink(placeHref({ key: coordinateKey(latitude, longitude) }), text.openForecast, onOpen),
+    place
+      ? pillLink(placeHref(place), text.openForecast, onOpen)
+      : forecastLink(
+          placeHref({ key: coordinateKey(latitude, longitude) }),
+          text.openForecast,
+          onOpen,
+        ),
   );
   return root;
 }
@@ -423,10 +428,16 @@ export function WeatherMap({ places, radar, units, center, focused = false }: We
   const [playing, setPlaying] = useState(false);
   const [opacity, setOpacity] = useState(70);
   const [preload, setPreload] = useState(false);
-  const [failed, setFailed] = useState(false);
+  // Why the map is replaced by a message: it could not start here (no WebGL, or its code did not
+  // load), or its style never arrived from the map provider.
+  const [failed, setFailed] = useState<"start" | "unreachable" | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
+  // True once the style has arrived, so the radar layers exist. Not `map.isStyleLoaded()`, which
+  // also waits for every tile in view: while the radar is slow it stays false, and playing,
+  // scrubbing or changing the opacity would do nothing until the tiles came.
+  const styleReady = useRef(false);
   const appliedTheme = useRef<Theme>(theme);
   // The map is created once; it reads the latest radar state and theme from these refs.
   const live = useRef<{
@@ -450,13 +461,14 @@ export function WeatherMap({ places, radar, units, center, focused = false }: We
   useEffect(() => {
     live.current = { index, opacity, theme, count: frames.length, preload, locale, t };
     const map = mapRef.current;
-    if (map?.isStyleLoaded()) showFrame(map, frames.length, index, opacity, preload);
+    if (map && styleReady.current) showFrame(map, frames.length, index, opacity, preload);
   }, [index, opacity, theme, frames.length, preload, locale, t]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (map && appliedTheme.current !== theme) {
       appliedTheme.current = theme;
+      styleReady.current = false;
       map.setStyle(STYLES[theme]); // custom layers are re-added on "style.load"
     }
   }, [theme]);
@@ -616,12 +628,12 @@ export function WeatherMap({ places, radar, units, center, focused = false }: We
           style: STYLES[live.current.theme],
           center: [center.longitude, center.latitude],
           zoom: focused || places.length <= 1 ? 6 : 3,
-          attributionControl: { compact: true },
+          // The credits are the map's only ones: written out in full where they fit, behind MapLibre's
+          // (i) on a map narrower than 640px.
+          attributionControl: {},
           fadeDuration: 0,
-          // On a touch screen one finger scrolls the page and two move the map; otherwise a map this
-          // tall traps the scroll. MapLibre says so on the map when one finger tries to pan it.
-          cooperativeGestures: window.matchMedia("(pointer: coarse)").matches,
-          locale: { "CooperativeGesturesHandler.MobileHelpText": live.current.t.map.twoFingers },
+          // The page is held to the screen, so there is no page scroll for the map to trap: one finger
+          // moves it, as on any map app.
         });
         mapRef.current = map;
         map.addControl(new maplibre.NavigationControl({ showCompass: false }), "top-right");
@@ -639,6 +651,7 @@ export function WeatherMap({ places, radar, units, center, focused = false }: We
 
         const current = map;
         current.on("style.load", () => {
+          styleReady.current = true;
           if (radar) addRadar(current, radar);
           addAreas(current, places);
           showFrame(
@@ -649,10 +662,11 @@ export function WeatherMap({ places, radar, units, center, focused = false }: We
             live.current.preload,
           );
         });
-        loadTimer = setTimeout(() => {
-          if (!current.loaded()) setFailed(true);
-        }, LOAD_TIMEOUT_MS);
-        current.once("load", () => clearTimeout(loadTimer));
+        // Only a style that never arrives means the map failed. `loaded()` also waits for every tile,
+        // radar included, so a slow radar server would otherwise replace a working map and its pins
+        // with an error; slow tiles simply fill in when they come.
+        loadTimer = setTimeout(() => setFailed("unreachable"), LOAD_TIMEOUT_MS);
+        current.once("style.load", () => clearTimeout(loadTimer));
 
         const preview = (place: MapPlace) => {
           if (pinned || overControls) return;
@@ -780,7 +794,7 @@ export function WeatherMap({ places, radar, units, center, focused = false }: We
         });
       } catch {
         // No WebGL, or the library failed to load.
-        if (!disposed) setFailed(true);
+        if (!disposed) setFailed("start");
       }
     })();
 
@@ -795,6 +809,7 @@ export function WeatherMap({ places, radar, units, center, focused = false }: We
       markers.forEach((marker) => marker.remove());
       map?.remove();
       mapRef.current = null;
+      styleReady.current = false;
     };
     // The map is created once. Prop changes remount it (the page keys it), and later state
     // changes reach it through the refs and effects above.
@@ -814,9 +829,10 @@ export function WeatherMap({ places, radar, units, center, focused = false }: We
     : "";
 
   return (
-    <div className="space-y-4 fit:flex fit:flex-col fit:gap-3 fit:space-y-0">
+    // The page holds this to the screen: the map takes the height the controls leave.
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div
-        className="relative h-[calc(100svh-29rem)] min-h-72 overflow-hidden rounded-xl border border-border bg-muted sm:h-[calc(100svh-33rem)] sm:min-h-96 lg:h-[calc(100svh-29rem)]"
+        className="relative min-h-72 flex-1 overflow-hidden rounded-xl border border-border bg-muted"
         role="region"
         aria-label={t.map.region}
       >
@@ -827,7 +843,9 @@ export function WeatherMap({ places, radar, units, center, focused = false }: We
             // Above the pins and the map's buttons, which would otherwise float over the message.
             className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-card p-6 text-center"
           >
-            <p className="max-w-sm text-muted-foreground">{t.map.mapFailed}</p>
+            <p className="max-w-sm text-muted-foreground">
+              {failed === "start" ? t.map.mapFailed : t.map.mapUnreachable}
+            </p>
             <Button variant="outline" size="sm" onClick={() => window.location.reload()}>
               {t.common.tryAgain}
             </Button>
@@ -835,88 +853,77 @@ export function WeatherMap({ places, radar, units, center, focused = false }: We
         )}
       </div>
 
-      {/* With no map there is nothing for the radar controls to drive. */}
+      {/* With no map there is nothing for the radar controls to drive. The time is the control that
+          matters, so it has the row; opacity waits behind a small button at its end. */}
       {failed ? null : radar && latest ? (
-        <div className="grid gap-4 rounded-xl border border-border p-4 md:grid-cols-[1fr_16rem] md:items-center fit:p-3">
-          <div className="flex items-center gap-4">
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label={playing ? t.map.radar.pause : t.map.radar.play}
-              aria-pressed={playing}
-              onClick={() => {
-                setPreload(true);
-                setPlaying((value) => !value);
-              }}
-            >
-              {playing ? (
-                <IconPlayerPause aria-hidden="true" />
-              ) : (
-                <IconPlayerPlay aria-hidden="true" />
-              )}
-            </Button>
-            <div className="min-w-0 flex-1">
-              <Slider
-                min={0}
-                max={frames.length - 1}
-                step={1}
-                value={[index]}
-                onValueChange={([value]) => {
-                  setPreload(true);
-                  setPlaying(false);
-                  setIndex(value);
-                }}
-                thumbLabel={t.map.radar.time}
-                valueText={(value) => {
-                  const m = minutesBeforeLatest(frames, value);
-                  return m === 0 ? t.map.radar.latestFrame : t.map.radar.minutesBefore(m);
-                }}
-              />
-              <p className="label-caps mt-2" aria-live="off">
-                {t.map.radar.caption(frameLabel || "—")}
-              </p>
-            </div>
-          </div>
-          <div>
+        <div className="flex shrink-0 items-center gap-3 rounded-xl border border-border p-3 sm:gap-4 sm:p-4 fit:p-3">
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label={playing ? t.map.radar.pause : t.map.radar.play}
+            aria-pressed={playing}
+            onClick={() => {
+              setPreload(true);
+              setPlaying((value) => !value);
+            }}
+          >
+            {playing ? (
+              <IconPlayerPause aria-hidden="true" />
+            ) : (
+              <IconPlayerPlay aria-hidden="true" />
+            )}
+          </Button>
+          <div className="min-w-0 flex-1">
             <Slider
-              min={20}
-              max={100}
-              step={5}
-              value={[opacity]}
-              onValueChange={([value]) => setOpacity(value)}
-              thumbLabel={t.map.radar.opacity}
-              valueText={(value) => t.map.radar.percent(value)}
+              min={0}
+              max={frames.length - 1}
+              step={1}
+              value={[index]}
+              onValueChange={([value]) => {
+                setPreload(true);
+                setPlaying(false);
+                setIndex(value);
+              }}
+              thumbLabel={t.map.radar.time}
+              valueText={(value) => {
+                const m = minutesBeforeLatest(frames, value);
+                return m === 0 ? t.map.radar.latestFrame : t.map.radar.minutesBefore(m);
+              }}
             />
-            <p className="label-caps mt-2">{t.map.radar.opacityCaption(opacity)}</p>
+            <p className="tnum mt-2 text-xs text-muted-foreground sm:text-sm" aria-live="off">
+              {t.map.radar.caption(frameLabel || "—")}
+            </p>
           </div>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm" aria-label={t.map.radar.opacityCaption(opacity)}>
+                <IconContrast aria-hidden="true" />
+                <span className="tnum">{opacity}%</span>
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="end" side="top" className="w-64">
+              <div>
+                <Slider
+                  min={20}
+                  max={100}
+                  step={5}
+                  value={[opacity]}
+                  onValueChange={([value]) => setOpacity(value)}
+                  thumbLabel={t.map.radar.opacity}
+                  valueText={(value) => t.map.radar.percent(value)}
+                />
+                <p className="tnum mt-2 text-sm text-muted-foreground">
+                  {t.map.radar.opacityCaption(opacity)}
+                </p>
+              </div>
+            </PopoverContent>
+          </Popover>
         </div>
       ) : (
-        <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
+        <p className="shrink-0 rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
           {t.map.radar.unavailable}
         </p>
       )}
-
-      <p className="text-xs text-muted-foreground">
-        {t.map.credit.radarBy}{" "}
-        <a
-          className="underline underline-offset-4"
-          href="https://www.rainviewer.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          RainViewer
-        </a>
-        {t.map.credit.afterRadar}{" "}
-        <a
-          className="underline underline-offset-4"
-          href="https://openfreemap.org/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          OpenFreeMap
-        </a>
-        {t.map.credit.afterBasemap}
-      </p>
     </div>
   );
 }

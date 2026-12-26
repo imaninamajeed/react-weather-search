@@ -11,7 +11,7 @@ to. Otherwise it belongs inside the page where the decision it informs is made.*
 | `/dashboard`           | Dashboard: alerts summary and the home forecast                                                          | Dashboard                   | Dashboard                               |
 | `/places`              | Manage places: add, reorder, remove, set home; week-ahead comparison                                     | Places                      | Dashboard › Places                      |
 | `/alerts`              | Every alert across every place, under tabs (all, warnings, advisories, official)                         | Alerts                      | Dashboard › Alerts                      |
-| `/map`                 | Radar and a map of your places                                                                           | Map                         | Dashboard › Radar map                   |
+| `/map`                 | Radar and a map of your places                                                                           | Map                         | Dashboard › Map                         |
 | `/place/[key]`         | Forecast: now, alerts, next 48 hours, a three-day teaser, readings                                       | Sidebar places              | Dashboard › Places › _Place_ › Forecast |
 | `/place/[key]/outlook` | 14-day outlook with per-day model confidence                                                             | Place toggles               | … › Outlook                             |
 | `/place/[key]/history` | Climate: the last year against 1991–2020 normals                                                         | Place toggles               | … › Climate                             |
@@ -58,8 +58,10 @@ Search and settings are not pages: they are available from the sidebar (or the p
   theme; once you type it searches cities (and still matches page names).
 - **Every empty or failed state** (not found, offline, error) uses one layout and always offers a next
   step: search, retry, or back to the dashboard.
-- **Pages scroll, except two.** From xl wide and 740px tall some pages use a denser multi-column
-  layout (the `fit` variant in `globals.css`), but they still scroll. Alerts is held to the screen
+- **Pages scroll, except three.** From xl wide and 740px tall some pages use a denser multi-column
+  layout (the `fit` variant in `globals.css`), but they still scroll. The map is held to the screen
+  (`data-screen`): a small heading, the map taking every pixel left, then the radar's play button
+  and time slider, always in view; opacity waits behind a button at the slider's end. Alerts is held to the screen
   (`data-screen` on its `main`, see the app layout): its head (a small heading, then the tabs on their own row; the sky banner only when nothing is active) and source note stay put and
   the list of alerts scrolls between them, so any number of alerts fits; only a window too short to
   leave the list a useful height scrolls the page. The dashboard is sized to a screen by its content: the alerts banner, then home, whose hero takes the height that is
@@ -82,6 +84,7 @@ Problems found when walking the app, and what changed.
 | Dead ends: not found and offline offered only "Back to dashboard"; radar had no way back to the place | The user had to guess the next step                                                   | Shared state screen with search and retry; "‹ Place forecast" on the map             |
 | Dashboard hero's name was not a link                                                                  | The primary path ("open this forecast") was a small button                            | The place name links to its forecast too                                             |
 | Locations opened with a sky banner ("1 location", "Countries 1")                                      | It restated the tab's count and pushed the home card off a phone's first screen       | A plain title with Add a Location at its end, as on Alerts                           |
+| The map opened with a sky banner ("Last 2 Hours", "Locations 2")                                      | The map got half a laptop screen and its play button fell below the fold              | A plain title; the map fills the screen between it and the radar controls            |
 
 ## Principles that shaped this
 

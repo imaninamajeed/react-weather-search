@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 import { SkyPanel } from "@/components/shared/sky-panel";
 import { skyPreset, type SkyPalette } from "@/lib/weather/sky";
-import { cn } from "@/lib/utils";
 
 /**
- * The banner that opens a top-level page (Map, and Alerts when nothing is active),
+ * The banner that opens the Alerts page when nothing is active (all clear, or couldn't check),
  * painted with a sky that sets the page's mood. A label, a headline and a line of lead on the
  * left, with room under them for the page's own controls (`children`), and something on the right
  * (`aside`: figures, or an illustration). On a phone it is deliberately short (smaller headline and
@@ -18,7 +17,6 @@ export function PageBanner({
   lead,
   palette,
   aside,
-  compactOnPhone = false,
   children,
 }: {
   /** Names the banner's headline for assistive tech; unique on the page. */
@@ -29,12 +27,6 @@ export function PageBanner({
   /** The sky behind it (see lib/weather/sky.ts). */
   palette: SkyPalette;
   aside?: ReactNode;
-  /**
-   * Below `sm`, show only the label and headline (the lead waits for a wider screen, as the aside
-   * always does).
-   * For a page whose content needs the whole first screen of a phone, as the map and its scrubber do.
-   */
-  compactOnPhone?: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -48,12 +40,7 @@ export function PageBanner({
           >
             {title}
           </h2>
-          <p
-            className={cn(
-              "mt-3 max-w-prose text-base text-muted-foreground sm:mt-4 sm:text-lg",
-              compactOnPhone && "max-sm:hidden",
-            )}
-          >
+          <p className="mt-3 max-w-prose text-base text-muted-foreground sm:mt-4 sm:text-lg">
             {lead}
           </p>
           {children}
@@ -62,24 +49,5 @@ export function PageBanner({
         {aside && <div className="max-sm:hidden">{aside}</div>}
       </div>
     </SkyPanel>
-  );
-}
-
-/** Big numbers for a banner's right side, split by hairlines. */
-export function BannerFigures({ figures }: { figures: { label: string; value: ReactNode }[] }) {
-  return (
-    <dl
-      className="grid divide-x divide-border border-t border-border pt-4 sm:pt-6 lg:border-t-0 lg:pt-0"
-      style={{ gridTemplateColumns: `repeat(${figures.length}, auto)` }}
-    >
-      {figures.map(({ label, value }) => (
-        <div key={label} className="px-6 first:pl-0 last:pr-0 lg:px-10 lg:first:pl-0 lg:last:pr-0">
-          <dt className="text-sm text-muted-foreground">{label}</dt>
-          <dd className="tnum mt-1 font-heading text-4xl leading-none font-medium sm:text-6xl">
-            {value}
-          </dd>
-        </div>
-      ))}
-    </dl>
   );
 }

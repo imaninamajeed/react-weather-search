@@ -68,7 +68,7 @@ export function ReadingMapDialog({ className }: { className?: string }) {
             term={text.rainTerm}
             icon={
               <span className="grid size-6 place-items-center">
-                <span className="h-2.5 w-6 rounded-full bg-linear-to-r from-sky-200 via-blue-500 to-indigo-900" />
+                <span className="h-2.5 w-6 rounded-full bg-[linear-gradient(to_right,var(--color-radar-light),var(--color-radar-moderate),var(--color-radar-heavy),var(--color-radar-intense),var(--color-radar-extreme))]" />
               </span>
             }
           >
