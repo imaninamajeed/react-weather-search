@@ -73,15 +73,7 @@ export const dashboard = defineMessages(
       weekAhead: "7-Day Outlook",
       weekTable: "The week-ahead table",
       note: "Drag a card, or use its menu, to change the order.",
-    },
-    banner: {
-      label: "Saved Locations",
-      countries: "Countries",
-      none: "No locations yet",
-      following: (count: number) => `${count} ${count === 1 ? "location" : "locations"}`,
-      leadNone: "Search for a city to follow it and compare the week ahead.",
-      lead: (home: string) => `Home is ${home}. Conditions now and the week ahead, side by side.`,
-      leadExample: (example: string) =>
+      exampleHome: (example: string) =>
         `No home chosen yet, so ${example} is shown as an example. Open a location and press Set as Home.`,
     },
     week: {
@@ -207,15 +199,7 @@ export const dashboard = defineMessages(
       weekAhead: "Ramalan 7 Hari",
       weekTable: "Jadual seminggu ke hadapan",
       note: "Seret kad, atau guna menunya, untuk menukar susunan.",
-    },
-    banner: {
-      label: "Lokasi Tersimpan",
-      countries: "Negara",
-      none: "Belum ada lokasi",
-      following: (count) => `${count} lokasi`,
-      leadNone: "Cari sebuah bandar untuk mengikutinya dan bandingkan cuaca seminggu ke hadapan.",
-      lead: (home) => `Rumah ialah ${home}. Keadaan kini dan seminggu ke hadapan, bersebelahan.`,
-      leadExample: (example) =>
+      exampleHome: (example) =>
         `Rumah belum dipilih, jadi ${example} ditunjukkan sebagai contoh. Buka sebuah lokasi dan tekan Jadikan Rumah.`,
     },
     week: {

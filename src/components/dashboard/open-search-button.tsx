@@ -1,6 +1,7 @@
 "use client";
 
 import { IconCurrentLocation, IconSearch } from "@tabler/icons-react";
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { LOCATE_EVENT, OPEN_SEARCH_EVENT } from "@/components/search/search-command";
 import { useMessages } from "@/lib/i18n/client";
@@ -10,7 +11,8 @@ export function OpenSearchButton({
   variant = "default",
   size = "default",
 }: {
-  label?: string;
+  /** Text, or <Text id="…"/> where the button sits in the prerendered shell. */
+  label?: ReactNode;
   variant?: "default" | "outline";
   size?: "default" | "sm";
 }) {

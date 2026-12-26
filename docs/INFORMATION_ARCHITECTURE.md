@@ -81,6 +81,7 @@ Problems found when walking the app, and what changed.
 | Search could not reach what you already follow or any page                                            | Palette was only for adding cities                                                    | Palette lists your places and the app's pages                                        |
 | Dead ends: not found and offline offered only "Back to dashboard"; radar had no way back to the place | The user had to guess the next step                                                   | Shared state screen with search and retry; "‹ Place forecast" on the map             |
 | Dashboard hero's name was not a link                                                                  | The primary path ("open this forecast") was a small button                            | The place name links to its forecast too                                             |
+| Locations opened with a sky banner ("1 location", "Countries 1")                                      | It restated the tab's count and pushed the home card off a phone's first screen       | A plain title with Add a Location at its end, as on Alerts                           |
 
 ## Principles that shaped this
 
