@@ -5,8 +5,9 @@ import { placeHref, type Place } from "@/lib/places";
 const SUFFIX = { forecast: "", outlook: "/outlook", climate: "/history" } as const;
 
 /**
- * Dashboard › Places › <place ▾> › <view>. The dropdown switches to another place you follow and keeps
- * the view you are on (so "Tokyo's outlook" becomes "London's outlook", not London's forecast).
+ * Dashboard › Locations › <place ▾>. The dropdown switches to another place you follow and keeps the
+ * view you are on (so "Tokyo's outlook" becomes "London's outlook", not London's forecast). The view
+ * itself isn't a crumb: the place tabs right under the header already say it.
  */
 export function PlaceBreadcrumb({
   place,
@@ -41,7 +42,6 @@ export function PlaceBreadcrumb({
             footer: { label: t.nav.allLocations, href: "/places" },
           },
         },
-        { label: t.nav[view] },
       ]}
     />
   );

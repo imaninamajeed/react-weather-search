@@ -6,18 +6,18 @@ to. Otherwise it belongs inside the page where the decision it informs is made.*
 
 ## Site map
 
-| Route                  | Purpose                                                                                                  | Main nav                    | Breadcrumb (below lg)                   |
-| ---------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------- | --------------------------------------- |
-| `/dashboard`           | Dashboard: alerts summary and the home forecast                                                          | Dashboard                   | Dashboard                               |
-| `/places`              | Manage places: add, reorder, remove, set home; week-ahead comparison                                     | Places                      | Dashboard › Places                      |
-| `/alerts`              | Every alert across every place, under tabs (all, warnings, advisories)                                   | Alerts                      | Dashboard › Alerts                      |
-| `/map`                 | Radar and a map of your places                                                                           | Map                         | Dashboard › Map                         |
-| `/place/[key]`         | Forecast: now, alerts, next 48 hours, a three-day teaser, readings                                       | Sidebar places              | Dashboard › Places › _Place_ › Forecast |
-| `/place/[key]/outlook` | 14-day outlook with per-day model confidence                                                             | Place toggles               | … › Outlook                             |
-| `/place/[key]/history` | Climate: the last year against 1991–2020 normals                                                         | Place toggles               | … › Climate                             |
-| `/about`               | Sources, how alerts, confidence and climate are computed, privacy                                        | Sidebar footer              | Dashboard › About                       |
-| `/`                    | Welcome, the landing page: what Isobar does and where to start. Standalone: no sidebar, header or footer | Brand link, empty dashboard | —                                       |
-| `/offline`             | Fallback when a page isn't cached                                                                        | —                           | —                                       |
+| Route                  | Purpose                                                                                                  | Main nav                    | Breadcrumb                      |
+| ---------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------- |
+| `/dashboard`           | Dashboard: alerts summary and the home forecast                                                          | Dashboard                   | Dashboard                       |
+| `/places`              | Manage places: add, reorder, remove, set home; week-ahead comparison                                     | Places                      | Dashboard › Places              |
+| `/alerts`              | Every alert across every place, under tabs (all, warnings, advisories)                                   | Alerts                      | Dashboard › Alerts              |
+| `/map`                 | Radar and a map of your places                                                                           | Map                         | Dashboard › Map                 |
+| `/place/[key]`         | Forecast: now, alerts, next 48 hours, a three-day teaser, readings                                       | Sidebar places              | Dashboard › Locations › _Place_ |
+| `/place/[key]/outlook` | 14-day outlook with per-day model confidence                                                             | Place tabs                  | Dashboard › Locations › _Place_ |
+| `/place/[key]/history` | Climate: the last year against 1991–2020 normals                                                         | Place tabs                  | Dashboard › Locations › _Place_ |
+| `/about`               | Sources, how alerts, confidence and climate are computed, privacy                                        | Sidebar footer              | Dashboard › About               |
+| `/`                    | Welcome, the landing page: what Isobar does and where to start. Standalone: no sidebar, header or footer | Brand link, empty dashboard | —                               |
+| `/offline`             | Fallback when a page isn't cached                                                                        | —                           | —                               |
 
 Search and settings are not pages: they are available from the sidebar (or the phone header) everywhere.
 
@@ -47,8 +47,9 @@ Search and settings are not pages: they are available from the sidebar (or the p
 - **The header** is the same at every size: the sidebar toggle, the breadcrumb (where you are; its
   place crumb is a dropdown to switch place), and the app toolbar: search, units (a toggle group),
   theme (a menu of light, dark and "Auto (Time)", the default, which is light from sunrise to sunset at home) and install. On a phone the brand joins it and the
-  breadcrumb wraps to a row of its own. Trails longer than three levels collapse their earlier
-  levels into an ellipsis menu on a phone.
+  breadcrumb wraps to a row of its own. Below xl a place's trail folds Dashboard and Locations into
+  an ellipsis menu, so on a tablet it never runs into search. A place's view (Forecast, Outlook,
+  Climate) is not a crumb: the place tabs right under the header name it.
 - **Breadcrumbs** are rendered by a parallel route slot (`app/@crumbs`) so each page defines its own
   trail without the layout knowing about it.
 - **Place tabs** (Forecast, Outlook, Climate) switch views of one place. They are links, not client
@@ -76,22 +77,25 @@ Search and settings are not pages: they are available from the sidebar (or the p
 
 Problems found when walking the app, and what changed.
 
-| Problem                                                                                               | Why it hurt                                                                                | Change                                                                               |
-| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| Three navigation rows above every place page (top bar, breadcrumb, place tabs: about 135px)           | Same information three times; it cost the height a one-screen page needs                   | Desktop navigation is one sidebar; the breadcrumb row is for phones and tablets only |
-| Three ways to switch place (chips, breadcrumb dropdown, Places page)                                  | Chips showed only names, and their red looked like the active units and theme buttons      | One list in the sidebar, with live weather and alert markers                         |
-| Units and theme beside the main navigation                                                            | Rarely used, but in the most prominent spot                                                | A compact toolbar in the header, beside search                                       |
-| Search could not reach what you already follow or any page                                            | Palette was only for adding cities                                                         | Palette lists your places and the app's pages                                        |
-| Dead ends: not found and offline offered only "Back to dashboard"; radar had no way back to the place | The user had to guess the next step                                                        | Shared state screen with search and retry; "‹ Place forecast" on the map             |
-| Dashboard hero's name was not a link                                                                  | The primary path ("open this forecast") was a small button                                 | The place name links to its forecast too                                             |
-| Locations opened with a sky banner ("1 location", "Countries 1")                                      | It restated the tab's count and pushed the home card off a phone's first screen            | A plain title with Add a Location at its end, as on Alerts                           |
-| The map opened with a sky banner ("Last 2 Hours", "Locations 2")                                      | The map got half a laptop screen and its play button fell below the fold                   | A plain title; the map fills the screen between it and the radar controls            |
-| Alerts swapped its title for a sky banner when nothing was active, and "couldn't check" had no retry  | The page changed shape with its state, and a failed check was a dead end said twice        | The same title in every state; the reason in the list's room, with Try Again         |
-| One slow alert feed held the whole Alerts page (12.7s of skeleton when a feed timed out)              | Places that had already answered waited for the slowest                                    | A shared 4s deadline; what misses it is reported as not checked, with Try Again      |
-| A phone's dashboard hid the condition, feels-like and high / low beside 290px of empty sky            | The first screen didn't answer "what is it doing now"                                      | The condition and the day's four numbers under the temperature, at every width       |
-| The dashboard's alert strip said "1 warning" with no place on a phone, even for the example city      | A first visit read a warning for a city it never chose as its own                          | A second line names the places, most serious first                                   |
-| "Add another to see its conditions here", though other places never show on the dashboard             | The prompt promised something the page doesn't do                                          | Copy that says what happens: the place joins Locations, its alerts show here         |
-| Saving your first city left the example city on the dashboard, still badged Example                   | The first thing a visitor does didn't do what it looked like, and the prompt then vanished | While no home is chosen, the place you save becomes home, and its toast says so      |
+| Problem                                                                                               | Why it hurt                                                                                | Change                                                                                  |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| Three navigation rows above every place page (top bar, breadcrumb, place tabs: about 135px)           | Same information three times; it cost the height a one-screen page needs                   | Desktop navigation is one sidebar; the breadcrumb row is for phones and tablets only    |
+| Three ways to switch place (chips, breadcrumb dropdown, Places page)                                  | Chips showed only names, and their red looked like the active units and theme buttons      | One list in the sidebar, with live weather and alert markers                            |
+| Units and theme beside the main navigation                                                            | Rarely used, but in the most prominent spot                                                | A compact toolbar in the header, beside search                                          |
+| Search could not reach what you already follow or any page                                            | Palette was only for adding cities                                                         | Palette lists your places and the app's pages                                           |
+| Dead ends: not found and offline offered only "Back to dashboard"; radar had no way back to the place | The user had to guess the next step                                                        | Shared state screen with search and retry; "‹ Place forecast" on the map                |
+| Dashboard hero's name was not a link                                                                  | The primary path ("open this forecast") was a small button                                 | The place name links to its forecast too                                                |
+| Locations opened with a sky banner ("1 location", "Countries 1")                                      | It restated the tab's count and pushed the home card off a phone's first screen            | A plain title with Add a Location at its end, as on Alerts                              |
+| The map opened with a sky banner ("Last 2 Hours", "Locations 2")                                      | The map got half a laptop screen and its play button fell below the fold                   | A plain title; the map fills the screen between it and the radar controls               |
+| Alerts swapped its title for a sky banner when nothing was active, and "couldn't check" had no retry  | The page changed shape with its state, and a failed check was a dead end said twice        | The same title in every state; the reason in the list's room, with Try Again            |
+| One slow alert feed held the whole Alerts page (12.7s of skeleton when a feed timed out)              | Places that had already answered waited for the slowest                                    | A shared 4s deadline; what misses it is reported as not checked, with Try Again         |
+| A phone's dashboard hid the condition, feels-like and high / low beside 290px of empty sky            | The first screen didn't answer "what is it doing now"                                      | The condition and the day's four numbers under the temperature, at every width          |
+| The dashboard's alert strip said "1 warning" with no place on a phone, even for the example city      | A first visit read a warning for a city it never chose as its own                          | A second line names the places, most serious first                                      |
+| "Add another to see its conditions here", though other places never show on the dashboard             | The prompt promised something the page doesn't do                                          | Copy that says what happens: the place joins Locations, its alerts show here            |
+| Saving your first city left the example city on the dashboard, still badged Example                   | The first thing a visitor does didn't do what it looked like, and the prompt then vanished | While no home is chosen, the place you save becomes home, and its toast says so         |
+| A place's hero took 790px of a phone's 844 and ended in an hour strip; its warning sat a screen below | Anything dangerous wasn't on the first screen, and the hours came before it                | The number beside the name, the buttons under it, the hours drawn once in Next 48 Hours |
+| A forecast outage turned a place's page into the app's error screen (a storm cloud, a log reference)  | The place, its tabs and Save vanished, and the art read as a forecast                      | The page keeps the place's name, tabs and buttons, with a plain panel and Try Again     |
+| A tablet's breadcrumb ran its last crumb into the search box, and "Forecast" showed twice             | The trail spelled out four levels in about 200px, the last one the tabs already said       | The view is not a crumb; below xl the trail folds to "… › _Place_"                      |
 
 ## Principles that shaped this
 

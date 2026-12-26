@@ -1,7 +1,6 @@
 import { IconArrowRight } from "@tabler/icons-react";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { HourTrace } from "@/components/dashboard/hour-trace";
 import { PlaceAlerts } from "@/components/alerts/place-alerts";
 import { SectionCard } from "@/components/shared/section-card";
 import { SectionBoundary } from "@/components/shared/section-boundary";
@@ -22,7 +21,8 @@ const CHART_HOURS = 48;
 /**
  * Everything about one place, in the order people need it: what it is doing now (the hero, with the
  * day's four numbers), anything dangerous (alerts), what happens next (48 hours, three days), and
- * only then the instrument readings. A forecast outage fails the whole view (it's the page's core).
+ * only then the instrument readings. The hours are drawn once, in Next 48 Hours. A forecast outage
+ * fails the whole view (it's the page's core); the page keeps the place's name and tabs around it.
  */
 export async function PlaceView({
   place,
@@ -50,7 +50,6 @@ export async function PlaceView({
           forecast={forecast}
           units={units}
           actions={actions}
-          fit
           className="fit:flex-none"
         />
 
@@ -69,21 +68,13 @@ export async function PlaceView({
       </div>
 
       <div className="contents fit:col-span-8 fit:flex fit:flex-col fit:gap-3">
-        <HourTrace
-          forecast={forecast}
-          units={units}
-          hours={10}
-          compact
-          bleed=""
-          className="hidden fit:block fit:shrink-0"
-        />
-
-        <div className="contents fit:grid fit:grid-cols-8 fit:gap-3">
+        {/* Next 3 Days keeps the width its rain chance and low-to-high bar need, and only the height
+            of its rows; the chart takes the rest. */}
+        <div className="contents fit:grid fit:grid-cols-[minmax(0,5fr)_minmax(22rem,3fr)] fit:items-start fit:gap-3">
           <SectionCard
             id="hourly"
             title={text.next48}
             description={text.next48Description}
-            className="fit:col-span-5"
             bodyClassName="fit:flex fit:flex-col fit:gap-2 fit:space-y-0"
           >
             <HourlyChart hours={hours} units={units} />
@@ -94,7 +85,6 @@ export async function PlaceView({
             id="next-days"
             title={text.next3}
             description={text.next3Description}
-            className="fit:col-span-3"
             aside={
               <Button asChild variant="outline" size="sm">
                 <Link href={`${placeHref(resolved)}/outlook`}>

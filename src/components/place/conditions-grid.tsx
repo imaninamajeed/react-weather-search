@@ -115,9 +115,11 @@ export async function ConditionsGrid({ forecast, units }: { forecast: Forecast; 
 
   return (
     // Two columns even on a phone: eight full-width tiles made this the longest scroll on the page.
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 fit:grid-cols-5 fit:grid-rows-2">
-      <SunArc forecast={forecast} className="col-span-2 fit:col-span-1 fit:row-span-2" />
-      <WindCompass forecast={forecast} units={units} className="max-lg:row-span-2 fit:row-span-2" />
+    // Four by two on wide screens, each tile one row: spanning two rows left the sun and the wind
+    // half empty, and five columns were too narrow for their own labels.
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 fit:grid-cols-4">
+      <SunArc forecast={forecast} className="col-span-2 fit:col-span-1" />
+      <WindCompass forecast={forecast} units={units} className="max-lg:row-span-2" />
       {tiles}
     </div>
   );

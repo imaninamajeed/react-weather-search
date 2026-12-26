@@ -17,6 +17,7 @@ import {
 import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart";
 import { useLocale, useMessages } from "@/lib/i18n/client";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { roundTicks } from "@/lib/chart-ticks";
 import { formatHour, formatWeekday } from "@/lib/format";
 import { convertPrecipitation, convertSpeed, convertTemperature, unitLabels } from "@/lib/units";
 import type { HourlyPoint, Units } from "@/lib/weather/types";
@@ -96,6 +97,18 @@ export function HourlyChart({ hours, units }: { hours: HourlyPoint[]; units: Uni
   );
 
   const series = SERIES[metric];
+  // Round steps (20, 25, 30, 35, 40), and hour labels on the clock (12 AM, 6 AM, 12 PM, 6 PM).
+  const yTicks = useMemo(() => {
+    if (metric === "rain") return [0, 25, 50, 75, 100];
+    const values = rows.flatMap((row) => SERIES[metric].map(({ key }) => Number(row[key])));
+    return metric === "temperature"
+      ? roundTicks(values, { pad: 1 })
+      : roundTicks([0, ...values], { floor: 0 });
+  }, [metric, rows]);
+  const xTicks = useMemo(
+    () => rows.filter((row) => /T(00|06|12|18):00$/.test(row.time)).map((row) => row.time),
+    [rows],
+  );
   const config = Object.fromEntries(
     series.map((s) => [s.key, { label: text.series[s.label], color: s.color }]),
   ) satisfies ChartConfig;
@@ -142,7 +155,10 @@ export function HourlyChart({ hours, units }: { hours: HourlyPoint[]; units: Uni
       key="x"
       dataKey="time"
       tickFormatter={(iso: string) => formatHour(iso, locale)}
-      interval={5}
+      ticks={xTicks}
+      // Where six-hourly labels would touch (a phone, a narrow card), every other one is dropped.
+      interval="preserveStart"
+      minTickGap={12}
       tickLine={false}
       axisLine={{ stroke: "var(--border)" }}
       tickMargin={8}
@@ -156,13 +172,8 @@ export function HourlyChart({ hours, units }: { hours: HourlyPoint[]; units: Uni
       tickFormatter={(value: number) =>
         metric === "temperature" ? `${value}°` : metric === "rain" ? `${value}%` : `${value}`
       }
-      domain={
-        metric === "rain"
-          ? [0, 100]
-          : metric === "temperature"
-            ? [(min: number) => Math.floor(min - 1), (max: number) => Math.ceil(max + 1)]
-            : [0, (max: number) => Math.ceil(max / 5) * 5 || 5]
-      }
+      ticks={yTicks}
+      domain={[yTicks[0], yTicks[yTicks.length - 1]]}
     />,
     <ChartTooltip
       key="tooltip"

@@ -18,6 +18,7 @@ export async function SourceNote({ sources }: { sources: SourceStatus[] }) {
       . {text.note.localTimes}{" "}
       <Link
         href="/about#alerts"
+        data-touch-target
         className="underline decoration-border underline-offset-4 hover:text-foreground"
       >
         {text.note.howAlertsWork}
