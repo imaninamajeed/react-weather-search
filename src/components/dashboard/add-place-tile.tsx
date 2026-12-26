@@ -48,6 +48,7 @@ export function AddPlaceTile({
           {t.addLocation}
         </Button>
         <Link
+          data-touch-target
           href="/map"
           className={cn(
             "text-sm text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-foreground",

@@ -4,7 +4,7 @@ import { seedPlaces } from "./helpers";
 test("the dashboard opens on the default city with an onboarding prompt", async ({ page }) => {
   await page.goto("/dashboard");
   await expect(page.getByRole("heading", { level: 2, name: "Subang Jaya" })).toBeVisible();
-  await expect(page.getByText("Nothing Saved Yet")).toBeVisible();
+  await expect(page.getByText("Choose Your Home")).toBeVisible();
   await expect(page.getByText("Warm and humid.")).toBeVisible();
 });
 
@@ -34,15 +34,15 @@ test("search explains an empty result and an upstream failure", async ({ page })
 });
 
 test("saving, setting home, reordering and removing with undo", async ({ page }) => {
-  // Save Tokyo and Subang Jaya.
-  await page.goto("/place/1850147-tokyo");
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.getByText("Saved Tokyo")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Saved" })).toHaveAttribute("aria-pressed", "true");
-
+  // Save Subang Jaya, which becomes home as the first saved, then Tokyo.
   await page.goto("/place/8504423-subang-jaya");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.getByText("Saved Subang Jaya")).toBeVisible();
+  await expect(page.getByText("Saved Subang Jaya as your home")).toBeVisible();
+
+  await page.goto("/place/1850147-tokyo");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Saved Tokyo", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Saved" })).toHaveAttribute("aria-pressed", "true");
 
   // The Locations page has Home on its own tab and the other saved locations on the next. A plain
   // title heads it, as on Alerts, with no sky banner pushing the list down.
@@ -81,6 +81,48 @@ test("saving, setting home, reordering and removing with undo", async ({ page })
     .getByRole("button", { name: "Undo" })
     .click();
   await expect(page.getByRole("button", { name: "7-day details for Subang Jaya" })).toBeVisible();
+});
+
+test("the first city you save becomes home; later saves and undo leave home as they should", async ({
+  page,
+}) => {
+  const hero = page.locator("main header");
+
+  await page.goto("/place/1850147-tokyo");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Saved Tokyo as your home")).toBeVisible();
+
+  // The dashboard leads with Tokyo, as home, not the example city.
+  await page.goto("/dashboard");
+  await expect(hero.getByRole("heading", { level: 2, name: "Tokyo" })).toBeVisible();
+  await expect(hero.getByText("Example", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Choose Your Home")).toHaveCount(0);
+
+  // A second save is only saved: home stays Tokyo.
+  await page.goto("/place/8504423-subang-jaya");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Saved Subang Jaya", { exact: true })).toBeVisible();
+  await page.goto("/dashboard");
+  await expect(hero.getByRole("heading", { level: 2, name: "Tokyo" })).toBeVisible();
+});
+
+test("undoing the save that made a city home goes back to the example", async ({ page }) => {
+  await page.goto("/place/1850147-tokyo");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page
+    .locator("[data-sonner-toast]", { hasText: "Saved Tokyo as your home" })
+    .getByRole("button", { name: "Undo" })
+    .click();
+  await expect(page.getByRole("button", { name: "Save", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+
+  await page.goto("/dashboard");
+  const hero = page.locator("main header");
+  await expect(hero.getByRole("heading", { level: 2, name: "Subang Jaya" })).toBeVisible();
+  await expect(hero.getByText("Example", { exact: true })).toBeVisible();
+  await expect(page.getByText("Choose Your Home")).toBeVisible();
 });
 
 test("undoing the removal of the home place restores its home status", async ({ page }) => {
@@ -198,10 +240,10 @@ test("the dashboard says how to add a second place when only home is followed", 
 }) => {
   await page.goto("/place/8504423-subang-jaya");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.getByText("Saved Subang Jaya")).toBeVisible();
+  await expect(page.getByText("Saved Subang Jaya as your home")).toBeVisible();
 
   await page.goto("/dashboard");
-  await expect(page.getByText(/only one you follow so far/)).toBeVisible();
+  await expect(page.getByText(/only location you follow so far/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Add a Location" })).toBeVisible();
 });
 

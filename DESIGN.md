@@ -63,7 +63,7 @@ section goes where its kind belongs, not at the end.
 4. **Instrument readings**: sun, wind, humidity, UV, air quality, pressure, visibility, cloud.
 5. **How it was made**: sources, methods, links to `/about`.
 
-- The weather comes before navigation. Buttons that lead elsewhere ("Full Forecast", "Radar") sit
+- The weather comes before navigation. Buttons that lead elsewhere ("Full Forecast", "Map") sit
   under the number they belong to, not above it.
 - Top-level pages open with a plain title (`font-heading text-4xl sm:text-5xl`), the same in every
   state, with their one page-wide action or help button at its far end. No sky banners: the list,

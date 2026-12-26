@@ -1,7 +1,7 @@
 "use client";
 
 import { catchError, type ErrorInfo } from "next/error";
-import { ErrorArt } from "@/components/shared/illustrations";
+import { OfflineArt } from "@/components/shared/illustrations";
 import { Button } from "@/components/ui/button";
 import { useMessages } from "@/lib/i18n/client";
 
@@ -12,7 +12,8 @@ function Fallback({ title }: { title: string }, { retry }: ErrorInfo) {
       role="alert"
       className="flex h-full min-h-28 items-center gap-4 rounded-3xl bg-muted/50 p-4"
     >
-      <ErrorArt className="h-16" />
+      {/* Not ErrorArt: a storm cloud where the weather should be reads as a forecast. */}
+      <OfflineArt className="h-16" />
       <div className="flex flex-col items-start gap-2">
         <p className="text-sm font-medium">{t.common.unavailable(title)}</p>
         <p className="text-sm text-muted-foreground">{t.common.providerDidntRespond}</p>

@@ -91,11 +91,17 @@ export function homeFirst(preferences: Preferences): Preferences {
   return { ...preferences, places };
 }
 
-/** Adds a place to the end. Returns null when the list is full. Saving twice is a no-op. */
+/**
+ * Adds a place to the end. Returns null when the list is full. Saving twice is a no-op.
+ *
+ * While no home is chosen, the place saved becomes home: until then the dashboard leads with the
+ * example city, and a visitor who saves their own city expects to see it there, not the example.
+ */
 export function addPlace(preferences: Preferences, place: Place): Preferences | null {
   if (isSaved(preferences, place.key)) return preferences;
   if (preferences.places.length >= MAX_PLACES) return null;
-  return { ...preferences, places: [...preferences.places, place] };
+  const homeKey = hasChosenHome(preferences) ? preferences.homeKey : place.key;
+  return homeFirst({ ...preferences, places: [...preferences.places, place], homeKey });
 }
 
 /** Removes a place and reports where it was (and whether it was home), so undo can restore both. */

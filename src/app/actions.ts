@@ -43,13 +43,18 @@ async function update(change: (preferences: Preferences) => Preferences | null) 
   return true;
 }
 
-export async function savePlace(key: string): Promise<ActionResult> {
+/** `home` says the place also became home, as the first saved while none is chosen does. */
+export async function savePlace(key: string): Promise<ActionResult<{ home: boolean }>> {
   const text = await messages();
   const place = await resolve(key);
   if (!place) return { ok: false, error: text.notFound };
-  return (await update((prefs) => addPlace(prefs, place)))
-    ? { ok: true }
-    : { ok: false, error: text.limit };
+  let home = false;
+  const saved = await update((prefs) => {
+    const next = addPlace(prefs, place);
+    home = prefs.homeKey !== place.key && next?.homeKey === place.key;
+    return next;
+  });
+  return saved ? { ok: true, home } : { ok: false, error: text.limit };
 }
 
 export async function removePlace(

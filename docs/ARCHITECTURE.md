@@ -125,6 +125,9 @@ renders personalised with no loading flash and no login.
   server, never taken from the client; enums are validated.
 - Every change shows a toast with **Undo**. Undoing a removal restores the place's position _and_
   its home status (an e2e test covers it).
+- `homeKey` is null until a home is chosen; meanwhile the dashboard leads with the example city
+  (`DEFAULT_PLACE`, badged Example). Saving a place while no home is chosen also makes it home, so
+  a first visitor who saves their city sees it there. Undoing that save takes home back to none.
 - First-visit units come from `Accept-Language` (US, Liberia and Myanmar → imperial).
 - Recent searches are per-device (`localStorage`), never sent anywhere.
 
