@@ -4,9 +4,9 @@ import {
   IconChartLine,
   IconChevronDown,
   IconClock,
+  IconExternalLink,
   IconShieldCheck,
 } from "@tabler/icons-react";
-import Link from "next/link";
 import { describeAlert } from "@/lib/alerts/describe";
 import type { WeatherAlert } from "@/lib/alerts/types";
 import type { Units } from "@/lib/weather/types";
@@ -18,12 +18,15 @@ interface AlertItemProps {
   units: Units;
   /** The place's current local time, to phrase "until…" and "today/tomorrow" correctly. */
   now: string;
-  /** Names the place when alerts from several places are listed together. */
-  place?: { name: string; href: string };
 }
 
-/** A hairline between the facts on an alert's line. */
-const dot = <span aria-hidden="true" className="h-3 w-px shrink-0 bg-border" />;
+/**
+ * One fact on an alert's line, with a hairline before it in the gap. The line clips at its left
+ * edge, so the hairline of a fact that starts a line (the first, or one that wrapped) falls outside
+ * and is never left dangling at either end of a line.
+ */
+const fact =
+  "relative inline-flex items-center gap-1 before:absolute before:top-1/2 before:-left-2 before:h-3 before:w-px before:-translate-y-1/2 before:bg-border";
 
 /**
  * One title and one line of facts: how serious, who says so, and when. A flat row, split from its
@@ -33,7 +36,7 @@ const dot = <span aria-hidden="true" className="h-3 w-px shrink-0 bg-border" />;
  * Official warnings are visibly distinct from our own forecast signals (the source in the facts line,
  * and a full notice to open) so nobody mistakes one for the other.
  */
-export async function AlertItem({ alert, units, now, place }: AlertItemProps) {
+export async function AlertItem({ alert, units, now }: AlertItemProps) {
   const { locale, t } = await getI18n();
   const description = describeAlert(alert, units, now, locale);
   const isWarning = alert.severity === "warning";
@@ -56,32 +59,21 @@ export async function AlertItem({ alert, units, now, place }: AlertItemProps) {
       <div className="min-w-0 flex-1">
         <p className="font-heading text-lg leading-tight font-medium">{description.title}</p>
 
-        <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-          <span className="font-heading text-xs font-semibold tracking-[0.08em] text-foreground uppercase">
+        <ul className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 overflow-hidden text-sm text-muted-foreground">
+          <li
+            className={`${fact} font-heading text-xs font-semibold tracking-[0.08em] text-foreground uppercase`}
+          >
             {isWarning ? t.common.warning : t.common.advisory}
-          </span>
-          {dot}
-          <span className="inline-flex items-center gap-1">
+          </li>
+          <li className={fact}>
             <SourceIcon aria-hidden="true" className="size-3.5 shrink-0" />
             {official ? t.alerts.item.official(alert.issuer) : t.alerts.item.forecastSignal}
-          </span>
-          {dot}
-          <span className="inline-flex items-center gap-1">
+          </li>
+          <li className={fact}>
             <IconClock aria-hidden="true" className="size-3.5 shrink-0" />
             {description.when}
-          </span>
-          {place && (
-            <>
-              {dot}
-              <Link
-                href={place.href}
-                className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
-              >
-                {place.name}
-              </Link>
-            </>
-          )}
-        </p>
+          </li>
+        </ul>
 
         {description.detail && <p className="mt-2.5">{description.detail}</p>}
         {description.advice && (
@@ -90,7 +82,10 @@ export async function AlertItem({ alert, units, now, place }: AlertItemProps) {
 
         {alert.source !== "forecast" && (
           <details className="group mt-3 text-sm">
-            <summary className="inline-flex cursor-pointer items-center gap-1 rounded-full font-medium select-none">
+            <summary
+              data-touch-target
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full font-medium select-none"
+            >
               {t.alerts.item.fullNotice}
               <IconChevronDown
                 aria-hidden="true"
@@ -105,9 +100,11 @@ export async function AlertItem({ alert, units, now, place }: AlertItemProps) {
                 href={alert.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block underline decoration-border underline-offset-4 hover:text-foreground"
+                className="inline-flex items-center gap-1 underline decoration-border underline-offset-4 hover:text-foreground"
               >
                 {t.alerts.item.source(alert.issuer)}
+                <IconExternalLink aria-hidden="true" className="size-3.5 shrink-0" />
+                <span className="sr-only">{t.alerts.item.opensInNewTab}</span>
               </a>
             </div>
           </details>

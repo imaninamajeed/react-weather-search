@@ -21,6 +21,8 @@ const json = (body, status = 200) => Response.json(body, { status });
 
 /** A place at this latitude gets a failing air-quality upstream, to test per-section errors. */
 const FAIL_LATITUDE = 12.34;
+/** A place at this latitude gets a failing forecast, so nothing about it can be checked. */
+const OUTAGE_LATITUDE = 56.78;
 const TOKYO = { latitude: 35.69, timezone: "Asia/Tokyo", offset: 32400 };
 
 const forecastFixture = fixture("forecast-subang-jaya");
@@ -36,6 +38,7 @@ const tokyoResult = geocodingTokyo.results[0];
 function forecast(url) {
   const lat = Number(url.searchParams.get("latitude"));
   const lon = Number(url.searchParams.get("longitude"));
+  if (lat === OUTAGE_LATITUDE) return json({ error: true, reason: "mock outage" }, 500);
   const body = structuredClone(url.searchParams.has("models") ? modelsFixture : forecastFixture);
   body.latitude = lat;
   body.longitude = lon;

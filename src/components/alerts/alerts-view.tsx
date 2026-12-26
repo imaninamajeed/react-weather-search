@@ -15,20 +15,19 @@ import type { Units } from "@/lib/weather/types";
 import { AlertsFilter, type AlertsShown } from "./alerts-filter";
 import { AlertsSummary } from "./alerts-summary";
 import { PlaceAlertsCard } from "./place-alerts-card";
-import { ReadingAlertsDialog } from "./reading-alerts-dialog";
+import { RetryAlertsButton } from "./retry-alerts-button";
 
 /** Staggers a section's arrival, as on the dashboard; position only, and not at all with reduced motion. */
 const rise = (index: number) => ({ "--i": index }) as CSSProperties;
 
 /**
- * Every alert for every location you follow, grouped by place. The page is one screen: what heads it
- * and the note of what was checked stay put, and the alerts scroll in the room between them, however
- * many there are.
+ * Every alert for every location you follow, grouped by place, under the page's title (see the
+ * alerts page). The page is one screen: the tabs and the note of what was checked stay put, and the
+ * alerts scroll in the room between them, however many there are.
  *
- * With alerts to show, the head is a small "Alerts" heading and the tabs (all, each severity, and
- * official warnings only), whose counts are the summary. With none, it is the sky
- * banner instead: all clear, nothing found, or couldn't check. What the labels mean waits behind a
- * button, so the list itself carries nothing but the alerts.
+ * With alerts to show, the tabs (all, warnings, advisories) come first and their counts are the
+ * summary. With none, AlertsSummary takes the list's room instead: all clear, nothing found, or
+ * couldn't check. Whenever something couldn't be checked there is a way to try again.
  */
 export async function AlertsView({
   places,
@@ -47,8 +46,9 @@ export async function AlertsView({
   const everyAlert = entries.flatMap((entry) => entry.alerts);
   const warnings = everyAlert.filter((a) => a.severity === "warning").length;
   const advisories = everyAlert.length - warnings;
-  const official = everyAlert.filter((a) => a.source !== "forecast").length;
   const none = everyAlert.length === 0;
+  const unchecked = failed >= places.length;
+  const incomplete = failed > 0 || sources.some((source) => source.status === "unavailable");
 
   // Most serious first: within a place, and between places (most warnings). The sort
   // is stable, so places that tie stay in the order you follow them, home first.
@@ -58,13 +58,7 @@ export async function AlertsView({
     .map((entry) => ({
       ...entry,
       alerts: entry.alerts
-        .filter((a) =>
-          shown === "all"
-            ? true
-            : shown === "official"
-              ? a.source !== "forecast"
-              : (a.severity === "warning") === (shown === "warnings"),
-        )
+        .filter((a) => shown === "all" || (a.severity === "warning") === (shown === "warnings"))
         .toSorted(compareBySeverity),
     }))
     .filter((entry) => entry.alerts.length > 0)
@@ -73,44 +67,23 @@ export async function AlertsView({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       {none ? (
-        <>
-          <h1 className="sr-only">{t.nav.alerts}</h1>
-          <div className="rise shrink-0" style={rise(0)}>
-            <AlertsSummary
-              places={places.length}
-              failed={failed}
-              incomplete={failed > 0 || sources.some((source) => source.status === "unavailable")}
-              checked={entries.map((entry) => entry.place)}
-            />
-          </div>
-          <div className="rise flex shrink-0" style={rise(1)}>
-            <ReadingAlertsDialog className="ml-auto" />
-          </div>
-        </>
-      ) : (
-        // The title has a row to itself, at the size of the app's other page titles, with the help
-        // button at its far end. The tabs follow on their own row with clear air between, so the
-        // page's name reads as a title and never as part of the filter.
-        <div
-          className="rise flex shrink-0 flex-col gap-4 pt-1 pb-1 sm:gap-5 sm:pt-2"
-          style={rise(0)}
-        >
-          <div className="flex items-end gap-3">
-            <h1 className="font-heading text-4xl leading-[0.95] sm:text-5xl">{t.nav.alerts}</h1>
-            <ReadingAlertsDialog className="ml-auto" />
-          </div>
-          <AlertsFilter
-            shown={shown}
-            warnings={warnings}
-            advisories={advisories}
-            official={official}
+        <div className="rise flex min-h-0 flex-1 flex-col" style={rise(0)}>
+          <AlertsSummary
+            places={places.length}
+            failed={failed}
+            incomplete={incomplete}
+            checked={entries.map((entry) => entry.place)}
           />
+        </div>
+      ) : (
+        <div className="rise shrink-0 pb-1" style={rise(0)}>
+          <AlertsFilter shown={shown} warnings={warnings} advisories={advisories} />
         </div>
       )}
 
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 empty:hidden">
         {groups.length === 0 ? (
-          // With no alerts at all the banner already says so; only an empty tab needs a word here.
+          // With no alerts at all AlertsSummary already says so; only an empty tab needs a word here.
           !none && (
             <div
               className="rise flex flex-wrap items-center gap-x-3 gap-y-2 rounded-3xl border border-border px-4 py-3"
@@ -209,9 +182,10 @@ export async function AlertsView({
         className="rise flex shrink-0 flex-col gap-3 text-sm empty:hidden"
         style={rise(groups.length + 2)}
       >
-        {(failed > 0 || sources.length > 0) && (
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-1 px-1">
-            {failed > 0 && (
+        {/* When nothing could be checked AlertsSummary says so, and there are no sources to note. */}
+        {((failed > 0 && !unchecked) || sources.length > 0) && (
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-1">
+            {failed > 0 && !unchecked && (
               <p className="flex items-center gap-2 font-medium">
                 <IconAlertTriangle aria-hidden="true" className="size-4 shrink-0 text-warning" />
                 {t.dashboard.overview.couldntCheck(failed)}
@@ -222,6 +196,8 @@ export async function AlertsView({
                 <SourceNote sources={sources} />
               </div>
             )}
+            {/* With nothing listed, AlertsSummary has the button. */}
+            {incomplete && !none && <RetryAlertsButton />}
           </div>
         )}
       </aside>

@@ -1,5 +1,6 @@
 import { getPlaceAlerts } from "@/lib/alerts";
 import type { SourceStatus, WeatherAlert } from "@/lib/alerts/types";
+import { withDeadline } from "@/lib/deadline";
 import { getForecast } from "@/lib/open-meteo/forecast";
 import type { Place } from "@/lib/places";
 
@@ -11,14 +12,24 @@ export interface PlaceAlertEntry {
 }
 
 /**
- * Alerts for every place the visitor follows. One place failing doesn't hide the rest: it is counted
- * in `failed` so the UI can say it couldn't check, instead of implying "all clear".
+ * How long a page that lists every place waits for them. A healthy answer takes well under a second;
+ * a feed that is down takes 6 s to time out, then the same again on its retry. Past this, a place
+ * whose forecast hasn't arrived is counted as not checked and a feed that hasn't answered as
+ * unavailable, and the page says so (with a way to try again) instead of holding everything else.
  */
-export async function loadAlerts(places: Place[]) {
+export const ALERTS_DEADLINE_MS = 4000;
+
+/**
+ * Alerts for every place the visitor follows. One place failing doesn't hide the rest: it is counted
+ * in `failed` so the UI can say it couldn't check, instead of implying "all clear". All the places
+ * share one deadline (see ALERTS_DEADLINE_MS), so the slowest of them can't hold up the page.
+ */
+export async function loadAlerts(places: Place[], { deadlineMs = ALERTS_DEADLINE_MS } = {}) {
+  const deadline = AbortSignal.timeout(deadlineMs);
   const results = await Promise.allSettled(
     places.map(async (place): Promise<PlaceAlertEntry & { sources: SourceStatus[] }> => {
-      const forecast = await getForecast(place.latitude, place.longitude);
-      const { alerts, sources } = await getPlaceAlerts(place, forecast);
+      const forecast = await withDeadline(getForecast(place.latitude, place.longitude), deadline);
+      const { alerts, sources } = await getPlaceAlerts(place, forecast, { deadline });
       return { place, alerts, sources, now: forecast.current.time };
     }),
   );
