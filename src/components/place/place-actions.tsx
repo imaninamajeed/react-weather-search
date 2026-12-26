@@ -1,6 +1,6 @@
 "use client";
 
-import { IconBookmark, IconBookmarkFilled, IconHome, IconRadar } from "@tabler/icons-react";
+import { IconBookmark, IconBookmarkFilled, IconHome, IconMap } from "@tabler/icons-react";
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { removePlace, restoreHome, restorePlace, savePlace, setHome } from "@/app/actions";
@@ -63,10 +63,10 @@ export function PlaceActions({ placeKey, placeName, saved, isHome }: PlaceAction
       <Button asChild variant="ghost" size="sm">
         <Link
           href={`/map?place=${encodeURIComponent(placeKey)}`}
-          aria-label={t.dashboard.hero.radarFor(placeName)}
+          aria-label={t.dashboard.hero.mapFor(placeName)}
         >
-          <IconRadar aria-hidden="true" />
-          {t.dashboard.hero.radar}
+          <IconMap aria-hidden="true" />
+          {t.dashboard.hero.map}
         </Link>
       </Button>
       <Button

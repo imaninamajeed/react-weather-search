@@ -14,7 +14,7 @@ export const welcome = defineMessages(
       alerts: { label: "Alerts", text: "Official warnings and ours" },
       confidence: { label: "Confidence", text: "Do the models agree?" },
       climate: { label: "Climate", text: "Is this week unusual?" },
-      radar: { label: "Radar", text: "Rain, last two hours" },
+      radar: { label: "Map", text: "Rain, last two hours" },
     },
     preview: {
       label:
@@ -40,7 +40,7 @@ export const welcome = defineMessages(
       alerts: { label: "Makluman", text: "Amaran rasmi dan milik kami" },
       confidence: { label: "Keyakinan", text: "Adakah model sependapat?" },
       climate: { label: "Iklim", text: "Adakah minggu ini luar biasa?" },
-      radar: { label: "Radar", text: "Hujan, dua jam lalu" },
+      radar: { label: "Peta", text: "Hujan, dua jam lalu" },
     },
     preview: {
       label:

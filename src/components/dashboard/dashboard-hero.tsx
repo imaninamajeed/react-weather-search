@@ -2,8 +2,8 @@ import {
   IconArrowRight,
   IconCalendarWeek,
   IconDroplet,
+  IconMap,
   IconMapPin,
-  IconRadar,
 } from "@tabler/icons-react";
 import Link from "next/link";
 import { sceneFor, SkyPanel } from "@/components/shared/sky-panel";
@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { formatHour, formatPlaceSubtitle, formatWeekdayClock } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
 import { placeHref, type Place } from "@/lib/places";
-import { convertTemperature, formatTemperature } from "@/lib/units";
+import { convertTemperature, formatSpeed, formatTemperature } from "@/lib/units";
 import { cn } from "@/lib/utils";
 import { describeWeather, isPrecipitation } from "@/lib/weather/codes";
 import { summarizeToday } from "@/lib/weather/summary";
@@ -25,9 +25,11 @@ const PHONE_HOURS = 6;
 
 /**
  * The dashboard's one focus: home, now, painted with the sky over it (sunny, golden, starry, wet,
- * stormy…). The place and what it is doing sit on the left, the temperature and its illustrated
- * condition on the right, and the next 24 hours are traced beneath (see HourTrace). On a phone they stack as place,
- * summary, temperature, then the links onward: the weather comes before the navigation. Text sits
+ * stormy…). The place and what it is doing sit on the left; the temperature, its illustrated
+ * condition and the day's four numbers (feels like, high / low, rain, wind) on the right; and the
+ * next 24 hours are traced beneath (see HourTrace). A phone keeps the same grid, so the numbers sit
+ * under the temperature beside the place, then the summary and the link onward: the weather comes
+ * before the navigation. Text sits
  * straight on the sky, whose ink is chosen for contrast (see SkyPanel). From md, where the sidebar
  * lists the other places, it is the whole dashboard: it fills the height the page gives it, the trace
  * at its foot showing all 24 hours without a swipe from a 1366 px laptop up.
@@ -55,12 +57,14 @@ export async function DashboardHero({
   const href = placeHref(place);
   const feelsLike = `${t.place.hero.feelsLike} ${formatTemperature(current.apparentTemperature, units)}`;
   const highLow = `${t.common.high} ${formatTemperature(today.temperatureMax, units)} / ${t.common.low} ${formatTemperature(today.temperatureMin, units)}`;
+  const rainToday = `${t.place.hero.rainToday} ${today.precipitationProbabilityMax}%`;
+  const wind = `${t.place.hero.wind} ${formatSpeed(current.windSpeed, units)}`;
 
   return (
     <SkyPanel as="header" scene={sceneFor(forecast)} className="flex h-full flex-col">
       {/* One grid at every width: the place and its temperature share the first row, the summary and
-          the links onward follow. A phone keeps the same order but only what a glance needs: the
-          sentence, the temperature and one way on. The readings and the other links are a tap away. */}
+          the links onward follow. A phone keeps the same order, with one way on: the other links
+          are a tap away. */}
       <div className="grid flex-1 grid-cols-[minmax(0,1fr)_auto] content-center items-center gap-x-4 gap-y-3 p-5 sm:gap-y-4 sm:p-6 lg:gap-x-8 shorter:gap-y-2 shorter:p-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -91,11 +95,12 @@ export async function DashboardHero({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 sm:row-span-3 sm:gap-5">
+        {/* On a phone the icon sits beside the number, not halfway down the numbers under it. */}
+        <div className="flex items-center gap-2 max-sm:items-start sm:row-span-3 sm:gap-5">
           <WeatherIcon
             name={weather.icon}
             animated
-            className="size-12 drop-shadow-lg sm:size-24 2xl:size-40"
+            className="size-12 drop-shadow-lg max-sm:mt-1.5 sm:size-24 2xl:size-40"
           />
           <div>
             <p className="font-heading text-6xl leading-none font-medium tracking-tight sm:text-8xl 2xl:text-[10rem]">
@@ -111,14 +116,17 @@ export async function DashboardHero({
                 </span>
               </span>
             </p>
-            {/* A phone shows the sentence and the hours instead; a screen reader still gets these. */}
-            <div className="max-sm:sr-only">
-              <p className="mt-2 text-lg 2xl:text-2xl">{weather.label}</p>
-              {/* What the summary's "hot and humid" is read from, so the words have their number. */}
-              <p className="text-sm text-muted-foreground tabular-nums 2xl:text-base">
-                {feelsLike}
-              </p>
-              <p className="text-sm text-muted-foreground tabular-nums 2xl:text-base">{highLow}</p>
+            {/* The condition and the day's four numbers, at every width. On a phone they wrap in the
+                narrow column beside the place rather than widen it. Feels like is what the
+                summary's "hot and humid" is read from, so the words have their number. */}
+            <div className="max-sm:max-w-36 shortest:sr-only">
+              <p className="mt-1 leading-snug sm:mt-2 sm:text-lg 2xl:text-2xl">{weather.label}</p>
+              <ul className="mt-0.5 text-sm text-muted-foreground tabular-nums sm:mt-1 2xl:text-base">
+                <li>{feelsLike}</li>
+                <li>{highLow}</li>
+                <li>{rainToday}</li>
+                <li>{wind}</li>
+              </ul>
             </div>
           </div>
         </div>
@@ -152,10 +160,10 @@ export async function DashboardHero({
           <Button asChild variant="outline" className="max-sm:hidden">
             <Link
               href={`/map?place=${encodeURIComponent(place.key)}`}
-              aria-label={t.dashboard.hero.radarFor(place.name)}
+              aria-label={t.dashboard.hero.mapFor(place.name)}
             >
-              <IconRadar aria-hidden="true" />
-              {t.dashboard.hero.radar}
+              <IconMap aria-hidden="true" />
+              {t.dashboard.hero.map}
             </Link>
           </Button>
         </div>

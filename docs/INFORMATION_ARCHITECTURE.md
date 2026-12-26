@@ -52,7 +52,7 @@ Search and settings are not pages: they are available from the sidebar (or the p
 - **Breadcrumbs** are rendered by a parallel route slot (`app/@crumbs`) so each page defines its own
   trail without the layout knowing about it.
 - **Place tabs** (Forecast, Outlook, Climate) switch views of one place. They are links, not client
-  state, so each view has its own URL. Radar opened from a place links back to that place's forecast.
+  state, so each view has its own URL. The map opened from a place links back to that place's forecast.
 - **Search is a command palette** (⌘K, "/" or any search button), mounted once in the layout. Before you
   type it offers the places you follow, recent searches, "use my location", the app's pages and the
   theme; once you type it searches cities (and still matches page names).
@@ -88,6 +88,9 @@ Problems found when walking the app, and what changed.
 | The map opened with a sky banner ("Last 2 Hours", "Locations 2")                                      | The map got half a laptop screen and its play button fell below the fold              | A plain title; the map fills the screen between it and the radar controls            |
 | Alerts swapped its title for a sky banner when nothing was active, and "couldn't check" had no retry  | The page changed shape with its state, and a failed check was a dead end said twice   | The same title in every state; the reason in the list's room, with Try Again         |
 | One slow alert feed held the whole Alerts page (12.7s of skeleton when a feed timed out)              | Places that had already answered waited for the slowest                               | A shared 4s deadline; what misses it is reported as not checked, with Try Again      |
+| A phone's dashboard hid the condition, feels-like and high / low beside 290px of empty sky            | The first screen didn't answer "what is it doing now"                                 | The condition and the day's four numbers under the temperature, at every width       |
+| The dashboard's alert strip said "1 warning" with no place on a phone, even for the example city      | A first visit read a warning for a city it never chose as its own                     | A second line names the places, most serious first                                   |
+| "Add another to see its conditions here", though other places never show on the dashboard             | The prompt promised something the page doesn't do                                     | Copy that says what happens: the place joins Locations, its alerts show here         |
 
 ## Principles that shaped this
 

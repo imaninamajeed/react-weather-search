@@ -1,6 +1,7 @@
 import { IconAlertOctagon, IconAlertTriangle, IconArrowRight } from "@tabler/icons-react";
 import Link from "next/link";
 import { loadAlerts } from "@/components/alerts/load-alerts";
+import { RetryAlertsButton } from "@/components/alerts/retry-alerts-button";
 import { SourceNote } from "@/components/alerts/source-note";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -94,12 +95,14 @@ export async function AlertsOverview({
           <span className="font-medium">{text.unchecked}</span>{" "}
           <span className="text-muted-foreground">{text.uncheckedDetail}</span>
         </p>
-        {/* The row already says a check failed, so the button is the plain "what was checked". */}
-        <div className="flex shrink-0 items-center gap-1">
+        {/* The row already says a check failed, so the info button is the plain "what was checked";
+            the other is the way to check again. */}
+        <div className="flex shrink-0 items-center gap-2">
           <AlertsInfo warn={false}>
             {sourceNote}
             {failedNote}
           </AlertsInfo>
+          <RetryAlertsButton compact />
         </div>
       </section>
     );
@@ -119,6 +122,11 @@ export async function AlertsOverview({
   ]
     .filter(Boolean)
     .join(text.and);
+  // Where, for a phone, which has no room for the chips that name each place: the most serious
+  // first, so a first visit's warnings read as the example city's, not yours.
+  const where = [...new Set(all.map(({ place }) => place.name))];
+  const whereLabel =
+    where.length <= 2 ? where.join(text.and) : text.andMore(where[0], where.length - 1);
 
   return (
     <section aria-labelledby="alerts-title">
@@ -159,8 +167,11 @@ export async function AlertsOverview({
               </span>
               <p className="min-w-0 truncate">
                 <span className="sr-only">{text.activeAlerts}</span>
-                <span className="font-heading text-lg leading-tight font-medium whitespace-nowrap max-sm:font-sans max-sm:text-sm">
+                <span className="font-heading text-lg leading-tight font-medium whitespace-nowrap max-sm:block max-sm:truncate max-sm:font-sans max-sm:text-sm">
                   {headline}
+                </span>
+                <span className="block truncate text-xs text-muted-foreground sm:hidden">
+                  {whereLabel}
                 </span>
               </p>
             </div>

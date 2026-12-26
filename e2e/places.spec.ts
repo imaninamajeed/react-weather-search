@@ -4,7 +4,7 @@ import { seedPlaces } from "./helpers";
 test("the dashboard opens on the default city with an onboarding prompt", async ({ page }) => {
   await page.goto("/dashboard");
   await expect(page.getByRole("heading", { level: 2, name: "Subang Jaya" })).toBeVisible();
-  await expect(page.getByText("Nothing Saved Yet")).toBeVisible();
+  await expect(page.getByText("Choose Your Home")).toBeVisible();
   await expect(page.getByText("Warm and humid.")).toBeVisible();
 });
 

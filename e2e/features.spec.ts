@@ -41,6 +41,52 @@ test.describe("alerts", () => {
     await expect(page).toHaveURL(/\/alerts$/);
   });
 
+  test("on a phone the dashboard says where the alerts are and keeps the day's numbers", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await seedPlaces(context, baseURL!);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/dashboard");
+    const alerts = page.getByRole("region", { name: "Alerts" });
+    await expect(alerts.getByText("1 warning and 2 advisories")).toBeVisible();
+    // No room for the chips, so a line under the count names the places, most serious first.
+    await expect(alerts.getByText("Subang Jaya and Tokyo", { exact: true })).toBeVisible();
+    // What it is doing now: the condition and the day's four numbers sit beside the place.
+    const hero = page.locator("main header");
+    await expect(hero.getByText("Light Drizzle")).toBeVisible();
+    for (const fact of [
+      /^Feels Like \d+°$/,
+      /^H \d+° \/ L \d+°$/,
+      /^Rain Today \d+%$/,
+      /^Wind \d+ km\/h$/,
+    ]) {
+      await expect(hero.getByText(fact)).toBeVisible();
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight),
+    ).toBeLessThanOrEqual(0);
+  });
+
+  test("when alerts can't be checked, the dashboard offers to try again", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    // The mock fails every forecast at this latitude (OUTAGE_LATITUDE in e2e/mock-upstream.mjs).
+    const outage = { key: "1-outage", name: "Outage", latitude: 56.78, longitude: 10 };
+    const preferences = { units: "metric", homeKey: outage.key, places: [outage] };
+    await context.addCookies([{ name: "wx", value: JSON.stringify(preferences), url: baseURL! }]);
+    await page.goto("/dashboard");
+    const alerts = page.getByRole("region", { name: "Alerts" });
+    await expect(alerts.getByText("Couldn't check every alert.")).toBeVisible();
+    await expect(alerts.getByRole("button", { name: "Try Again" })).toBeVisible();
+    // The home forecast failed too, and its panel doesn't claim the rest of the page is fine.
+    await expect(page.getByText("Your home forecast is unavailable")).toBeVisible();
+    await expect(page.getByText(/unaffected/)).toHaveCount(0);
+  });
+
   test("with more than three alerts the dashboard caps the list and links to the rest", async ({
     page,
     context,

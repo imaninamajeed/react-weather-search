@@ -7,21 +7,18 @@ export const dashboard = defineMessages(
     alerts: "Alerts",
     homeForecast: "Your home forecast",
     onlyHome:
-      "Your home location is the only one you follow so far. Add another to see its conditions here.",
+      "Home is the only location you follow so far. Add another, and any alerts for it show here too.",
     searchLocation: "Search for a Location",
     addTile: {
       followAnother: "Follow another location.",
-      description: "Search any city and it joins this dashboard and your list of locations.",
+      description: "Search any city and it joins your locations, with its alerts shown here.",
       addLocation: "Add a Location",
       orPickOnMap: "or pick it on the map",
     },
     onboarding: {
-      title: "Nothing Saved Yet",
-      before:
-        "Subang Jaya is shown as an example until you choose your own home. Search for a city and press",
-      save: "Save",
-      after:
-        "to track it here, with a week-ahead comparison across all your locations. Everything is stored on this device, so there's no account to create.",
+      title: "Choose Your Home",
+      before: "Subang Jaya is an example until you do. Search for your city and press",
+      after: "on its page. It stays on this device, with no account to create.",
       whatIsobarDoes: "What Isobar Does",
     },
     hero: {
@@ -29,8 +26,8 @@ export const dashboard = defineMessages(
       example: "Example",
       fullForecast: "Full Forecast",
       outlook: "14-Day Outlook",
-      radar: "Radar",
-      radarFor: (name: string) => `Radar for ${name}`,
+      map: "Map",
+      mapFor: (name: string) => `Map for ${name}`,
     },
     nextHours: (count: number) => `Next ${count} hours`,
     overview: {
@@ -41,6 +38,7 @@ export const dashboard = defineMessages(
       couldntCheck: (count: number) =>
         `Couldn't check ${count === 1 ? "one location" : `${count} locations`} just now.`,
       and: " and ",
+      andMore: (name: string, count: number) => `${name} and ${count} more`,
       whatWasChecked: "What Was Checked",
       whatWasCheckedFailed: "What Was Checked (Some Checks Failed)",
       dismiss: "Dismiss these alerts",
@@ -131,22 +129,19 @@ export const dashboard = defineMessages(
     alerts: "Makluman",
     homeForecast: "Ramalan cuaca rumah anda",
     onlyHome:
-      "Setakat ini hanya lokasi rumah anda yang anda ikuti. Tambah satu lagi untuk melihat keadaannya di sini.",
+      "Setakat ini hanya rumah anda yang anda ikuti. Tambah satu lagi, dan sebarang makluman untuknya dipaparkan di sini juga.",
     searchLocation: "Cari Lokasi",
     addTile: {
       followAnother: "Ikuti lokasi lain.",
       description:
-        "Cari mana-mana bandar dan ia akan menyertai papan pemuka ini dan senarai lokasi anda.",
+        "Cari mana-mana bandar dan ia akan menyertai lokasi anda, dengan maklumannya dipaparkan di sini.",
       addLocation: "Tambah Lokasi",
       orPickOnMap: "atau pilih di peta",
     },
     onboarding: {
-      title: "Belum Ada yang Disimpan",
-      before:
-        "Subang Jaya ditunjukkan sebagai contoh sehingga anda memilih rumah anda sendiri. Cari sebuah bandar dan tekan",
-      save: "Simpan",
-      after:
-        "untuk menjejakinya di sini, dengan perbandingan seminggu ke hadapan merentasi semua lokasi anda. Semuanya disimpan pada peranti ini, jadi tiada akaun yang perlu dicipta.",
+      title: "Pilih Rumah Anda",
+      before: "Subang Jaya hanyalah contoh sehingga anda memilih. Cari bandar anda dan tekan",
+      after: "pada halamannya. Ia kekal pada peranti ini, tanpa akaun untuk dicipta.",
       whatIsobarDoes: "Apa yang Isobar Lakukan",
     },
     hero: {
@@ -154,8 +149,8 @@ export const dashboard = defineMessages(
       example: "Contoh",
       fullForecast: "Ramalan Penuh",
       outlook: "Tinjauan 14 Hari",
-      radar: "Radar",
-      radarFor: (name) => `Radar untuk ${name}`,
+      map: "Peta",
+      mapFor: (name) => `Peta untuk ${name}`,
     },
     nextHours: (count) => `${count} jam seterusnya`,
     overview: {
@@ -166,6 +161,7 @@ export const dashboard = defineMessages(
       couldntCheck: (count) =>
         `Tidak dapat menyemak ${count === 1 ? "satu lokasi" : `${count} lokasi`} sebentar tadi.`,
       and: " dan ",
+      andMore: (name, count) => `${name} dan ${count} lagi`,
       whatWasChecked: "Apa yang Disemak",
       whatWasCheckedFailed: "Apa yang Disemak (Sebahagian Semakan Gagal)",
       dismiss: "Abaikan makluman ini",
