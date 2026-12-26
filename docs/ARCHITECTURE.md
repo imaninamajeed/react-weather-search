@@ -41,7 +41,8 @@ Each route is a prerendered static shell with `<Suspense>` holes that stream in:
 
 Every section that depends on a different upstream has its **own Suspense boundary and error
 boundary** (`catchError`, so `notFound()`/`redirect()` still work). The forecast is the page's core:
-if it fails, the page shows an error. Air quality, alerts, forecast confidence, saved-place cards and the
+if it fails, the forecast page shows an error in its place (`ForecastBoundary`), keeping the place's
+name, tabs and buttons. Air quality, alerts, forecast confidence, saved-place cards and the
 week-ahead table fail alone.
 
 ## The data layer (`src/lib/open-meteo`)

@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { sceneFor, SkyPanel } from "@/components/shared/sky-panel";
 import { WeatherIcon } from "@/components/shared/weather-icon";
-import { HourTrace } from "@/components/dashboard/hour-trace";
 import { formatPlaceSubtitle, formatWeekdayClock } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
 import type { Place } from "@/lib/places";
@@ -25,15 +24,15 @@ interface PlaceHeroProps {
   actions?: ReactNode;
   /** The dashboard owns the page's h1, so its hero heading is an h2. */
   headingLevel?: 1 | 2;
-  /** Show the day's four numbers beneath (feels like, high / low, rain, wind); on screens that fit a page to the viewport, also stand tall in a side column. */
-  fit?: boolean;
   className?: string;
 }
 
 /**
  * The opening panel of a place's forecast, painted with the sky over the place right now (see
  * SkyPanel): its gradient, drifting clouds, rain or stars behind, and the condition's illustrated
- * icon beside the temperature. Text sits straight on the sky in the sky's own ink.
+ * icon beside the temperature. Text sits straight on the sky in the sky's own ink. Beneath it, the
+ * day's four numbers (feels like, high / low, rain, wind). The hours are the page's next section,
+ * so the hero doesn't repeat them.
  */
 export async function PlaceHero({
   place,
@@ -41,7 +40,6 @@ export async function PlaceHero({
   units,
   actions,
   headingLevel = 1,
-  fit = false,
   className,
 }: PlaceHeroProps) {
   const { locale, t } = await getI18n();
@@ -55,51 +53,31 @@ export async function PlaceHero({
     <SkyPanel
       as="header"
       scene={sceneFor(forecast)}
-      className={cn(fit && "fit:flex fit:flex-col", className)}
+      className={cn("fit:flex fit:flex-col", className)}
     >
-      <div
-        className={cn(
-          "grid gap-8 p-6 md:p-10 lg:grid-cols-[1fr_auto] lg:items-end",
-          fit && "fit:flex fit:flex-col fit:gap-3 fit:p-4 fit:pb-3",
-        )}
-      >
+      {/* Where and when, with the weather beside it: on a phone the number sits next to the name,
+          not under it, so the alerts below are on the first screen (DESIGN.md, "Content order").
+          The fit column is too narrow for that, so there they stack. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-4 p-5 sm:p-6 md:gap-x-8 md:p-10 fit:grid-cols-1 fit:gap-y-3 fit:p-4 fit:pb-3">
         <div>
           <p className="label-caps">{formatWeekdayClock(current.time, locale)}</p>
           <Heading
             id="place-title"
-            className={cn(
-              "mt-3 font-heading text-5xl leading-[0.95] md:text-7xl",
-              fit && "fit:text-5xl",
-            )}
+            className="mt-2 font-heading text-4xl leading-[0.95] wrap-break-word sm:text-5xl md:mt-3 md:text-6xl lg:text-7xl fit:text-5xl"
           >
             {place.name}
           </Heading>
           <p className="mt-2 text-muted-foreground">{formatPlaceSubtitle(place)}</p>
-          <p
-            className={cn(
-              "mt-6 max-w-prose text-lg text-balance",
-              fit && "fit:mt-2 fit:line-clamp-2 fit:text-base",
-            )}
-          >
-            {summarizeToday(forecast, units, locale)}
-          </p>
-          {/* Under the weather they belong to, never above it (DESIGN.md, "Content order"). */}
-          {actions && <div className={cn("mt-5", fit && "fit:mt-3")}>{actions}</div>}
         </div>
 
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-2 sm:gap-4 md:gap-5">
           <WeatherIcon
             name={weather.icon}
             animated
-            className="size-20 drop-shadow-lg md:size-28 fit:size-20"
+            className="size-12 drop-shadow-lg sm:size-16 md:size-24 lg:size-28 fit:size-20"
           />
           <div>
-            <p
-              className={cn(
-                "font-heading text-7xl leading-none font-medium tracking-tight md:text-9xl",
-                fit && "fit:text-6xl",
-              )}
-            >
+            <p className="font-heading text-6xl leading-none font-medium tracking-tight md:text-8xl lg:text-9xl fit:text-6xl">
               <span className="sr-only">
                 {units === "metric"
                   ? t.common.degreesCelsius(temperature)
@@ -107,47 +85,42 @@ export async function PlaceHero({
               </span>
               <span aria-hidden="true">
                 {temperature}
-                <span className="align-top text-3xl font-normal text-muted-foreground md:text-5xl">
+                <span className="align-top text-2xl font-normal text-muted-foreground md:text-4xl lg:text-5xl fit:text-3xl">
                   {units === "metric" ? "°C" : "°F"}
                 </span>
               </span>
             </p>
-            <p className="mt-1 text-lg">{weather.label}</p>
+            <p className="mt-1 sm:text-lg">{weather.label}</p>
           </div>
         </div>
+
+        <p className="col-span-full max-w-prose text-balance sm:text-lg fit:line-clamp-2 fit:text-base">
+          {summarizeToday(forecast, units, locale)}
+        </p>
+        {/* Under the weather they belong to, never above it (DESIGN.md, "Content order"). */}
+        {actions && <div className="col-span-full">{actions}</div>}
       </div>
 
-      {fit && (
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border bg-background px-6 py-4 md:px-10 fit:gap-y-2 fit:px-6">
-          <Stat
-            label={t.place.hero.feelsLike}
-            value={formatTemperature(current.apparentTemperature, units)}
-          />
-          <Stat
-            label={t.place.hero.highLow}
-            value={`${formatTemperature(today.temperatureMax, units)} / ${formatTemperature(today.temperatureMin, units)}`}
-          />
-          <Stat
-            label={t.place.hero.rainToday}
-            value={`${today.precipitationProbabilityMax}%`}
-            detail={formatPrecipitation(today.precipitationSum, units)}
-          />
-          <Stat
-            label={t.place.hero.wind}
-            value={formatSpeed(current.windSpeed, units)}
-            detail={t.place.hero.from(compassPoint(current.windDirection, locale))}
-          />
-        </dl>
-      )}
-
-      <div className={cn("border-t border-border px-6 pt-4 pb-5 md:px-10", fit && "fit:hidden")}>
-        <HourTrace
-          forecast={forecast}
-          units={units}
-          tone="glass"
-          bleed="-mx-6 px-6 md:-mx-10 md:px-10"
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border bg-background px-5 py-4 sm:px-6 md:px-10 fit:gap-y-2 fit:px-4">
+        <Stat
+          label={t.place.hero.feelsLike}
+          value={formatTemperature(current.apparentTemperature, units)}
         />
-      </div>
+        <Stat
+          label={t.place.hero.highLow}
+          value={`${formatTemperature(today.temperatureMax, units)} / ${formatTemperature(today.temperatureMin, units)}`}
+        />
+        <Stat
+          label={t.place.hero.rainToday}
+          value={`${today.precipitationProbabilityMax}%`}
+          detail={formatPrecipitation(today.precipitationSum, units)}
+        />
+        <Stat
+          label={t.place.hero.wind}
+          value={formatSpeed(current.windSpeed, units)}
+          detail={t.place.hero.from(compassPoint(current.windDirection, locale))}
+        />
+      </dl>
     </SkyPanel>
   );
 }
@@ -158,8 +131,9 @@ function Stat({ label, value, detail }: { label: string; value: string; detail?:
       <dt className="label-caps">{label}</dt>
       <dd className="mt-1 text-xl font-medium">
         {value}
+        {/* Beside the number, a line saved on a phone; it wraps under when the column is narrow. */}
         {detail && (
-          <span className="block text-sm font-normal text-muted-foreground xl:ml-2 xl:inline">
+          <span className="ml-2 inline-block text-sm font-normal text-muted-foreground">
             {detail}
           </span>
         )}

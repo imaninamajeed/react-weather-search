@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { ForecastBoundary } from "@/components/place/forecast-boundary";
 import { PlaceNav } from "@/components/place/place-nav";
 import { PlaceActions } from "@/components/place/place-actions";
 import { PlaceView } from "@/components/place/place-view";
 import { PlaceSkeleton } from "@/components/shared/skeletons";
+import { formatPlaceSubtitle } from "@/lib/format";
 import { getPreferences } from "@/lib/preferences";
 import { isSaved } from "@/lib/preferences-core";
 import { lookupPlace, resolvePlace } from "@/lib/resolve-place";
@@ -22,22 +24,21 @@ async function PlaceRoute({ params }: Pick<PageProps<"/place/[key]">, "params">)
   // Awaiting params inside <Suspense> lets Next.js serve the shell instantly for any place.
   const { key } = await params;
   const [place, preferences] = await Promise.all([resolvePlace(key), getPreferences()]);
+  const actions = (
+    <PlaceActions
+      placeKey={place.key}
+      placeName={place.name}
+      saved={isSaved(preferences, place.key)}
+      isHome={preferences.homeKey === place.key}
+    />
+  );
 
   return (
     <div className="flex flex-col gap-4 fit:gap-2">
       <PlaceNav placeKey={place.key} current="forecast" />
-      <PlaceView
-        place={place}
-        units={preferences.units}
-        actions={
-          <PlaceActions
-            placeKey={place.key}
-            placeName={place.name}
-            saved={isSaved(preferences, place.key)}
-            isHome={preferences.homeKey === place.key}
-          />
-        }
-      />
+      <ForecastBoundary name={place.name} subtitle={formatPlaceSubtitle(place)} actions={actions}>
+        <PlaceView place={place} units={preferences.units} actions={actions} />
+      </ForecastBoundary>
     </div>
   );
 }

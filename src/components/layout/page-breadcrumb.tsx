@@ -21,27 +21,28 @@ export interface Crumb {
 }
 
 /**
- * Where you are in the app, as links back up the hierarchy. On narrow screens everything but the last two
- * levels folds into a "…" dropdown, so the trail never wraps or overflows.
+ * Where you are in the app, as links back up the hierarchy. Below xl a trail of three levels (a
+ * place's) folds all but its last into a "…" dropdown: on a tablet the trail shares the header with
+ * search, and spelled out it ran into the search box. The last level shortens rather than overflow.
  */
 export function PageBreadcrumb({ trail }: { trail: Crumb[] }) {
-  const collapsible = trail.length > 3 ? trail.slice(0, -2) : [];
+  const collapsible = trail.length > 2 ? trail.slice(0, -1) : [];
   const isCollapsed = (index: number) => index < collapsible.length;
-  const hideOnMobile = "hidden sm:inline-flex";
+  const hideOnMobile = "hidden xl:inline-flex";
 
   return (
     <Breadcrumb>
       <BreadcrumbList className="flex-nowrap">
         {collapsible.length > 0 && (
           <>
-            <BreadcrumbItem className="sm:hidden">
+            <BreadcrumbItem className="xl:hidden">
               <EllipsisMenu
                 items={collapsible.flatMap((crumb) =>
                   crumb.href ? [{ label: crumb.label, href: crumb.href }] : [],
                 )}
               />
             </BreadcrumbItem>
-            <BreadcrumbSeparator className="sm:hidden" />
+            <BreadcrumbSeparator className="xl:hidden" />
           </>
         )}
 
@@ -52,7 +53,7 @@ export function PageBreadcrumb({ trail }: { trail: Crumb[] }) {
             <Fragment key={index}>
               <BreadcrumbItem className={cn("min-w-0", hidden && hideOnMobile)}>
                 {last || !crumb.href ? (
-                  <BreadcrumbPage className="block whitespace-nowrap">{crumb.label}</BreadcrumbPage>
+                  <BreadcrumbPage className="block truncate">{crumb.label}</BreadcrumbPage>
                 ) : (
                   <BreadcrumbLink asChild>
                     <Link

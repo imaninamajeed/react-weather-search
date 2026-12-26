@@ -31,3 +31,44 @@ test("one failing upstream degrades a single card, not the page", async ({ page 
   await page.goto("/place/12.34,56.78/outlook");
   await expect(page.getByRole("heading", { level: 2, name: "14-day outlook" })).toBeVisible();
 });
+
+// A reading's tile is narrow: the failure panel stacks its art over its words instead of spilling
+// over the next tile (phone) or past the page edge (laptop).
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 1366, height: 800 },
+]) {
+  test(`a failed reading stays inside its tile at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/place/12.34,56.78");
+    const panel = page.getByRole("alert").filter({ hasText: "Air quality is unavailable" });
+    const box = (await panel.boundingBox())!;
+    for (const part of [
+      panel.getByText("Air quality is unavailable"),
+      panel.getByRole("button", { name: "Try Again" }),
+    ]) {
+      const inner = (await part.boundingBox())!;
+      expect(inner.x).toBeGreaterThanOrEqual(box.x);
+      expect(inner.x + inner.width).toBeLessThanOrEqual(box.x + box.width + 1);
+      expect(inner.y + inner.height).toBeLessThanOrEqual(box.y + box.height + 1);
+    }
+  });
+}
+
+test("a forecast outage keeps the place: its name, its tabs and its buttons", async ({ page }) => {
+  // The mock fails the forecast at this latitude.
+  await page.goto("/place/56.78,10");
+  await expect(page.getByRole("heading", { level: 1, name: /56\.78°N/ })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "The Forecast Didn't Load" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Try Again" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Location Sections" }).getByRole("link", {
+      name: "Climate",
+    }),
+  ).toBeVisible();
+  // A server log reference means nothing to a visitor.
+  await expect(page.getByText(/^Reference:/)).toHaveCount(0);
+});

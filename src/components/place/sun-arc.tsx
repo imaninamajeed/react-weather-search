@@ -121,14 +121,20 @@ export async function SunArc({ forecast, className }: { forecast: Forecast; clas
         )}
       </svg>
 
-      <dl className="mt-1 grid grid-cols-2 gap-x-4 text-sm fit:text-xs">
+      {/* Each time stays on one line; in a narrow tile sunset wraps under sunrise rather than
+          running into it. */}
+      <dl className="mt-1 flex flex-wrap justify-between gap-x-4 gap-y-2 text-sm fit:text-xs">
         <div>
           <dt className="label-caps">{text.sunrise}</dt>
-          <dd className="mt-1 font-medium tabular-nums">{formatTime(today.sunrise, locale)}</dd>
+          <dd className="mt-1 font-medium whitespace-nowrap tabular-nums">
+            {formatTime(today.sunrise, locale)}
+          </dd>
         </div>
         <div className="text-right">
           <dt className="label-caps">{text.sunset}</dt>
-          <dd className="mt-1 font-medium tabular-nums">{formatTime(today.sunset, locale)}</dd>
+          <dd className="mt-1 font-medium whitespace-nowrap tabular-nums">
+            {formatTime(today.sunset, locale)}
+          </dd>
         </div>
       </dl>
       <p className="mt-3 text-sm text-muted-foreground fit:sr-only">{status}</p>

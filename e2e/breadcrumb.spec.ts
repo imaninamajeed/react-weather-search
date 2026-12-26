@@ -21,29 +21,48 @@ test.describe("desktop", () => {
   });
 });
 
-// Below md the sidebar is a drawer and the breadcrumb wraps to a row of its own under the header.
-test.describe("large phone", () => {
-  test.use({ viewport: { width: 700, height: 900 } });
+test.describe("wide desktop", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("shows where you are, with links back up", async ({ page }) => {
+  test("spells out the trail, with links back up", async ({ page }) => {
     await page.goto("/place/8504423-subang-jaya/outlook");
-    const trail = page.getByRole("navigation", { name: "breadcrumb" });
+    const trail = page.getByRole("banner").getByRole("navigation", { name: "breadcrumb" });
 
     await expect(trail.getByRole("link", { name: "Dashboard" })).toBeVisible();
     await expect(trail.getByRole("link", { name: "Locations" })).toBeVisible();
-    await expect(trail.getByRole("link", { name: "Subang Jaya" })).toHaveAttribute(
-      "href",
-      "/place/8504423-subang-jaya",
-    );
-    // The current view is marked as the page and is not navigable (shadcn renders it as a disabled link).
-    const current = trail.getByText("Outlook");
+    // The place is the page and is not navigable (shadcn renders it as a disabled link). The view
+    // isn't a crumb: the place tabs under the header say it.
+    const current = trail.getByText("Subang Jaya");
     await expect(current).toHaveAttribute("aria-current", "page");
     await expect(current).toHaveAttribute("aria-disabled", "true");
-    await expect(current).not.toHaveAttribute("href");
+    await expect(trail.getByText("Outlook")).toHaveCount(0);
 
     await trail.getByRole("link", { name: "Locations" }).click();
     await expect(page).toHaveURL(/\/places$/);
   });
+});
+
+test.describe("tablet", () => {
+  test.use({ viewport: { width: 800, height: 1000 } });
+
+  test("folds the trail so it never runs into search", async ({ page }) => {
+    await page.goto("/place/8504423-subang-jaya");
+    const header = page.getByRole("banner");
+    const trail = header.getByRole("navigation", { name: "breadcrumb" });
+    await expect(trail.getByText("Subang Jaya")).toBeVisible();
+    await expect(trail.getByRole("link", { name: "Dashboard" })).toBeHidden();
+
+    const crumbs = (await trail.boundingBox())!;
+    const search = (await header.getByRole("button", { name: "Search Locations" }).boundingBox())!;
+    const name = (await trail.getByText("Subang Jaya").boundingBox())!;
+    expect(name.x + name.width).toBeLessThanOrEqual(search.x);
+    expect(crumbs.x + crumbs.width).toBeLessThanOrEqual(search.x + 1);
+  });
+});
+
+// Below md the sidebar is a drawer and the breadcrumb wraps to a row of its own under the header.
+test.describe("large phone", () => {
+  test.use({ viewport: { width: 700, height: 900 } });
 
   test("the dropdown switches place and keeps the view you are on", async ({ page }) => {
     await page.goto("/place/8504423-subang-jaya/outlook");
@@ -57,8 +76,13 @@ test.describe("large phone", () => {
     await expect(page).toHaveURL(/\/place\/1850147-tokyo\/outlook$/);
     await expect(page.getByRole("heading", { level: 1, name: "Tokyo" })).toBeVisible();
     await expect(
-      page.getByRole("navigation", { name: "breadcrumb" }).getByText("Outlook"),
+      page.getByRole("navigation", { name: "breadcrumb" }).getByText("Tokyo"),
     ).toBeVisible();
+    await expect(
+      page.getByRole("navigation", { name: "Location Sections" }).getByRole("link", {
+        name: "Outlook",
+      }),
+    ).toHaveAttribute("aria-current", "page");
   });
 
   test("includes the place you are viewing even when it isn't saved", async ({ page }) => {
@@ -91,7 +115,7 @@ test.describe("large phone", () => {
 
     // It follows you as you move, and the page body doesn't repeat it.
     await page.goto("/place/8504423-subang-jaya/history");
-    await expect(trail.getByText("Climate")).toBeVisible();
+    await expect(trail.getByText("Subang Jaya")).toBeVisible();
     await expect(
       page.getByRole("main").getByRole("navigation", { name: "breadcrumb" }),
     ).toHaveCount(0);
@@ -132,9 +156,9 @@ test.describe("mobile", () => {
     await page.goto("/place/8504423-subang-jaya/outlook");
     const trail = page.getByRole("navigation", { name: "breadcrumb" });
 
-    // Only the last two levels stay on screen.
+    // Only the place stays on screen; the view is in the tabs below.
     await expect(trail.getByRole("link", { name: "Locations" })).toBeHidden();
-    await expect(trail.getByRole("link", { name: "Subang Jaya" })).toBeVisible();
+    await expect(trail.getByText("Subang Jaya")).toHaveAttribute("aria-current", "page");
 
     await trail.getByRole("button", { name: "Show Earlier Levels" }).click();
     await page.getByRole("menuitem", { name: "Locations" }).click();
