@@ -201,7 +201,7 @@ test("the dashboard says how to add a second place when only home is followed", 
   await expect(page.getByText("Saved Subang Jaya")).toBeVisible();
 
   await page.goto("/dashboard");
-  await expect(page.getByText(/only one you follow so far/)).toBeVisible();
+  await expect(page.getByText(/only location you follow so far/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Add a Location" })).toBeVisible();
 });
 

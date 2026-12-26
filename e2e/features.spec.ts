@@ -55,7 +55,8 @@ test.describe("alerts", () => {
     await expect(alerts.getByText("Subang Jaya and Tokyo", { exact: true })).toBeVisible();
     // What it is doing now: the condition and the day's four numbers sit beside the place.
     const hero = page.locator("main header");
-    await expect(hero.getByText("Light Drizzle")).toBeVisible();
+    // The paragraph, not the hours' screen-reader labels, which say the same.
+    await expect(hero.locator("p", { hasText: /^Light Drizzle$/ })).toBeVisible();
     for (const fact of [
       /^Feels Like \d+°$/,
       /^H \d+° \/ L \d+°$/,
