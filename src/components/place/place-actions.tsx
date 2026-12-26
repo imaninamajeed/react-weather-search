@@ -38,7 +38,9 @@ export function PlaceActions({ placeKey, placeName, saved, isHome }: PlaceAction
       } else {
         const result = await savePlace(placeKey);
         if (!result.ok) return void toast.error(result.error);
-        toast.success(t.place.actions.saved(placeName), {
+        // Undo removes it again, which also takes home back to none.
+        const saved = result.home ? t.place.actions.savedAsHome : t.place.actions.saved;
+        toast.success(saved(placeName), {
           action: { label: t.common.undo, onClick: () => void removePlace(placeKey) },
         });
       }

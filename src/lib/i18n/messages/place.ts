@@ -28,6 +28,7 @@ export const place = defineMessages(
     actions: {
       needsConnection: "Needs a connection",
       saved: (name: string) => `Saved ${name}`,
+      savedAsHome: (name: string) => `Saved ${name} as your home`,
       save: "Save",
       savedState: "Saved",
     },
@@ -246,6 +247,7 @@ export const place = defineMessages(
     actions: {
       needsConnection: "Memerlukan sambungan",
       saved: (name) => `${name} disimpan`,
+      savedAsHome: (name) => `${name} disimpan sebagai rumah anda`,
       save: "Simpan",
       savedState: "Disimpan",
     },

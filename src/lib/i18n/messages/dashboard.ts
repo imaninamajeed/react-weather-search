@@ -18,7 +18,7 @@ export const dashboard = defineMessages(
     onboarding: {
       title: "Choose Your Home",
       before: "Subang Jaya is an example until you do. Search for your city and press",
-      after: "on its page. It stays on this device, with no account to create.",
+      after: "on its page to make it home. It stays on this device, with no account to create.",
       whatIsobarDoes: "What Isobar Does",
     },
     hero: {
@@ -141,7 +141,8 @@ export const dashboard = defineMessages(
     onboarding: {
       title: "Pilih Rumah Anda",
       before: "Subang Jaya hanyalah contoh sehingga anda memilih. Cari bandar anda dan tekan",
-      after: "pada halamannya. Ia kekal pada peranti ini, tanpa akaun untuk dicipta.",
+      after:
+        "pada halamannya untuk menjadikannya rumah. Ia kekal pada peranti ini, tanpa akaun untuk dicipta.",
       whatIsobarDoes: "Apa yang Isobar Lakukan",
     },
     hero: {

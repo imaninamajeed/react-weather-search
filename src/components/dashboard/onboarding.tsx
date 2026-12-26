@@ -15,10 +15,10 @@ export async function Onboarding() {
       <div>
         <h3 className="font-heading text-xl sm:text-2xl">{text.title}</h3>
         <p className="mt-1 max-w-prose text-sm text-muted-foreground sm:mt-2 sm:text-base md:mt-1 md:max-w-none md:text-sm shorter:hidden">
-          {/* The same words as the button on a place's page, so it is easy to find. Saving a city
-              alone doesn't make it home. */}
+          {/* The same word as the button on a place's page, so it is easy to find. With no home
+              chosen, the first place saved becomes home. */}
           {text.before}{" "}
-          <strong className="font-medium text-foreground">{t.dashboard.controls.setAsHome}</strong>{" "}
+          <strong className="font-medium text-foreground">{t.place.actions.save}</strong>{" "}
           {text.after}
         </p>
         <div className="mt-3 flex flex-wrap gap-2 sm:mt-5 md:mt-3">

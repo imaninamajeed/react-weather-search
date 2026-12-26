@@ -5,6 +5,7 @@ import {
   MAX_PLACES,
   addPlace,
   defaultUnitsFor,
+  hasChosenHome,
   homePlace,
   insertPlace,
   movePlace,
@@ -69,6 +70,18 @@ describe("parsePreferences", () => {
 });
 
 describe("mutations", () => {
+  it("makes the place saved home while no home is chosen, and leaves a chosen home alone", () => {
+    const first = addPlace(DEFAULT_PREFERENCES, place(1))!;
+    expect(first.homeKey).toBe("1-p1");
+    expect(hasChosenHome(first)).toBe(true);
+    expect(addPlace(first, place(2))!.homeKey).toBe("1-p1");
+    // Saved places but no home (home was removed, or an older cookie): the next save becomes home,
+    // and goes on top as home always does.
+    const next = addPlace(withPlaces(1, 2), place(3))!;
+    expect(next.homeKey).toBe("3-p3");
+    expect(next.places.map((p) => p.key)).toEqual(["3-p3", "1-p1", "2-p2"]);
+  });
+
   it("adds places once and respects the limit", () => {
     const once = addPlace(DEFAULT_PREFERENCES, place(1))!;
     expect(addPlace(once, place(1))).toBe(once);
