@@ -80,7 +80,12 @@ test.describe("alerts", () => {
 
     await alerts.getByRole("link", { name: "All Alerts" }).click();
     await expect(page).toHaveURL(/\/alerts$/);
-    await expect(page.getByRole("link", { name: "All Alerts (4)" })).toBeVisible();
+    // All four are on the alerts page, under its first tab.
+    await expect(
+      page
+        .getByRole("navigation", { name: "Filter Alerts" })
+        .getByRole("link", { name: "All (4)" }),
+    ).toHaveAttribute("aria-current", "page");
   });
 
   test("the alerts page lists everything by place, under tabs that narrow it", async ({
@@ -121,6 +126,9 @@ test.describe("alerts", () => {
     await expect(page).toHaveURL(/\?show=advisories$/);
     await expect(page.getByRole("heading", { level: 2, name: "Tokyo" })).toBeVisible();
     await expect(page.getByText("Thunderstorms Warning")).toHaveCount(0);
+    // The advisories are forecast signals, labelled as such on each alert.
+    const forecastSignal = page.getByText("Forecast Signal", { exact: true });
+    await expect(forecastSignal.first()).toBeVisible();
 
     // Each location's card folds away and comes back with the button in its header.
     await page.goto("/alerts");
@@ -135,7 +143,8 @@ test.describe("alerts", () => {
     await expect(page).toHaveURL(/\?show=official$/);
     await expect(page.getByText("Thunderstorms Warning")).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Tokyo" })).toHaveCount(0);
-    await expect(page.getByText("Forecast Signal")).toHaveCount(0);
+    // Exact, or it would match the source note ("Checked: Forecast signals, …"), which stays.
+    await expect(forecastSignal).toHaveCount(0);
   });
 
   for (const viewport of [
