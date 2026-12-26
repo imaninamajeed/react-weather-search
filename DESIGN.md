@@ -65,8 +65,9 @@ section goes where its kind belongs, not at the end.
 
 - The weather comes before navigation. Buttons that lead elsewhere ("Full Forecast", "Radar") sit
   under the number they belong to, not above it.
-- A page banner (`PageBanner`) is short on a phone: the list, map or table it introduces must start
-  within the first screen.
+- Top-level pages open with a plain title (`font-heading text-4xl sm:text-5xl`), the same in every
+  state, with their one page-wide action or help button at its far end. No sky banners: the list,
+  map or table starts right under the title.
 - No middle dots (`·`) as separators, in copy or in markup. Join facts with a comma, a colon, a
   slash (high / low) or brackets, or split them with a hairline rule, whichever the sentence calls for.
 - Say a thing once per page. If the hero shows feels-like and wind, don't repeat them in a second
@@ -208,7 +209,7 @@ Isobar draws the weather, not just its numbers. Three pieces, all in `src/compon
 | Inline message                   | `Alert`                                                                                |
 | Transient feedback, with Undo    | `toast` from `sonner` (already styled by `ui/sonner.tsx`)                              |
 | Empty / error / offline page     | `StateScreen` (`shared/`) with an `art` from `shared/illustrations.tsx`                |
-| Hero or banner                   | `SkyPanel` (`shared/`); `PageBanner` for a top-level page                              |
+| Hero                             | `SkyPanel` (`shared/`)                                                                 |
 | Loading                          | `Skeleton` inside a `<Suspense>` fallback, sized like the content                      |
 | Search                           | `Command` in `CommandDialog` (`search/`)                                               |
 | Overlay needing a decision       | `Dialog`; a panel sliding in from an edge (mobile sidebar) `Sheet`                     |

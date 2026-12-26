@@ -1,4 +1,5 @@
 import "server-only";
+import { withDeadline } from "@/lib/deadline";
 import { getAirQuality } from "@/lib/open-meteo/air-quality";
 import type { Place } from "@/lib/places";
 import type { Forecast } from "@/lib/weather/types";
@@ -11,6 +12,11 @@ import type { PlaceAlerts, SourceStatus, WeatherAlert } from "./types";
 interface Options {
   /** Also check current air quality. Off for multi-place views: that upstream is slow. */
   includeAirQuality?: boolean;
+  /**
+   * Stop waiting for an official feed when this aborts and report it as unavailable, so one slow
+   * feed doesn't hold up a page that lists many places. The fetch carries on and is cached.
+   */
+  deadline?: AbortSignal;
 }
 
 /**
@@ -21,7 +27,7 @@ interface Options {
 export async function getPlaceAlerts(
   place: Place,
   forecast: Forecast,
-  { includeAirQuality = false }: Options = {},
+  { includeAirQuality = false, deadline }: Options = {},
 ): Promise<PlaceAlerts> {
   const timeZone = place.timezone ?? forecast.timezone;
   const now = forecast.current.time;
@@ -30,7 +36,7 @@ export async function getPlaceAlerts(
   const official = async (): Promise<WeatherAlert[]> => {
     if (place.countryCode === "MY") {
       try {
-        const warnings = await getMetMalaysiaWarnings();
+        const warnings = await withDeadline(getMetMalaysiaWarnings(), deadline);
         sources.push({ id: "met-malaysia", label: "MET Malaysia", status: "ok" });
         return matchMetWarnings(place, warnings, now);
       } catch (error) {
@@ -39,7 +45,7 @@ export async function getPlaceAlerts(
       }
     } else if (place.countryCode && NWS_COUNTRY_CODES.has(place.countryCode)) {
       try {
-        const raw = await getNwsAlerts(place.latitude, place.longitude);
+        const raw = await withDeadline(getNwsAlerts(place.latitude, place.longitude), deadline);
         sources.push({ id: "nws", label: "US National Weather Service", status: "ok" });
         return normalizeNwsAlerts(raw, timeZone, place.latitude, place.longitude);
       } catch (error) {

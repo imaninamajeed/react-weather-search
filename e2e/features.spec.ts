@@ -98,15 +98,12 @@ test.describe("alerts", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Alerts" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Subang Jaya" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Tokyo" })).toBeVisible();
-    // With alerts to list there is no sky banner: the tabs carry the counts.
+    // No sky banner, in this state or any other: the tabs carry the counts.
     await expect(page.locator("main section[data-sky]")).toHaveCount(0);
     const tabs = page.getByRole("navigation", { name: "Filter Alerts" });
-    await expect(tabs.getByRole("link")).toHaveText([
-      "All (3)",
-      "Warnings (1)",
-      "Advisories (2)",
-      "Official (1)",
-    ]);
+    // Warnings and Advisories split All between them, so the counts add up. Who issued an alert
+    // is not a tab: each row says it.
+    await expect(tabs.getByRole("link")).toHaveText(["All (3)", "Warnings (1)", "Advisories (2)"]);
     await expect(tabs.getByRole("link", { name: "All (3)" })).toHaveAttribute(
       "aria-current",
       "page",
@@ -138,13 +135,49 @@ test.describe("alerts", () => {
     await page.getByRole("button", { name: "Expand Subang Jaya" }).click();
     await expect(page.getByText("Thunderstorms Warning")).toBeVisible();
 
-    // Official narrows to what a national weather service issued: Tokyo's forecast signal goes.
-    await tabs.getByRole("link", { name: "Official (1)" }).click();
-    await expect(page).toHaveURL(/\?show=official$/);
-    await expect(page.getByText("Thunderstorms Warning")).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2, name: "Tokyo" })).toHaveCount(0);
-    // Exact, or it would match the source note ("Checked: Forecast signals, …"), which stays.
-    await expect(forecastSignal).toHaveCount(0);
+    // The official notice links out to its issuer, and says it opens a new tab.
+    await page.getByText("Full Notice").click();
+    await expect(
+      page.getByRole("link", { name: "Source: MET Malaysia (opens in a new tab)" }),
+    ).toHaveAttribute("target", "_blank");
+
+    // The Official tab is gone; an old link to it lists everything.
+    await page.goto("/alerts?show=official");
+    await expect(tabs.getByRole("link", { name: "All (3)" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(page.getByRole("heading", { level: 2, name: "Tokyo" })).toBeVisible();
+  });
+
+  test("when no location can be checked, the alerts page says so once and offers to try again", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    // The mock fails every forecast at this latitude (OUTAGE_LATITUDE in e2e/mock-upstream.mjs).
+    const outage = { key: "1-outage", name: "Outage", latitude: 56.78, longitude: 10 };
+    const preferences = { units: "metric", homeKey: outage.key, places: [outage] };
+    await context.addCookies([{ name: "wx", value: JSON.stringify(preferences), url: baseURL! }]);
+    await page.goto("/alerts");
+    await expect(page.getByRole("heading", { level: 1, name: "Alerts" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Couldn't check alerts" }),
+    ).toBeVisible();
+    // Never read as an all-clear, and said once: no second "couldn't check" line under it.
+    await expect(page.getByText("so this isn't an all-clear")).toBeVisible();
+    await expect(page.getByText(/^Couldn't check one location/)).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Filter Alerts" })).toHaveCount(0);
+    await expect(page.locator("main section[data-sky]")).toHaveCount(0);
+
+    // Trying again checks again in place, without a reload.
+    await page.evaluate(() => ((window as Window & { stayed?: boolean }).stayed = true));
+    await page.getByRole("button", { name: "Try Again" }).click();
+    await expect(page.getByRole("button", { name: "Try Again" })).toBeEnabled();
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Couldn't check alerts" }),
+    ).toBeVisible();
+    expect(await page.evaluate(() => (window as Window & { stayed?: boolean }).stayed)).toBe(true);
   });
 
   for (const viewport of [

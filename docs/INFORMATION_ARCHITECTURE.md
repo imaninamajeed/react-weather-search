@@ -10,7 +10,7 @@ to. Otherwise it belongs inside the page where the decision it informs is made.*
 | ---------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------- | --------------------------------------- |
 | `/dashboard`           | Dashboard: alerts summary and the home forecast                                                          | Dashboard                   | Dashboard                               |
 | `/places`              | Manage places: add, reorder, remove, set home; week-ahead comparison                                     | Places                      | Dashboard › Places                      |
-| `/alerts`              | Every alert across every place, under tabs (all, warnings, advisories, official)                         | Alerts                      | Dashboard › Alerts                      |
+| `/alerts`              | Every alert across every place, under tabs (all, warnings, advisories)                                   | Alerts                      | Dashboard › Alerts                      |
 | `/map`                 | Radar and a map of your places                                                                           | Map                         | Dashboard › Map                         |
 | `/place/[key]`         | Forecast: now, alerts, next 48 hours, a three-day teaser, readings                                       | Sidebar places              | Dashboard › Places › _Place_ › Forecast |
 | `/place/[key]/outlook` | 14-day outlook with per-day model confidence                                                             | Place toggles               | … › Outlook                             |
@@ -62,9 +62,10 @@ Search and settings are not pages: they are available from the sidebar (or the p
   layout (the `fit` variant in `globals.css`), but they still scroll. The map is held to the screen
   (`data-screen`): a small heading, the map taking every pixel left, then the radar's play button
   and time slider, always in view; opacity waits behind a button at the slider's end. Alerts is held to the screen
-  (`data-screen` on its `main`, see the app layout): its head (a small heading, then the tabs on their own row; the sky banner only when nothing is active) and source note stay put and
+  (`data-screen` on its `main`, see the app layout): its head (a small heading, then the tabs on their own row) and source note stay put and
   the list of alerts scrolls between them, so any number of alerts fits; only a window too short to
-  leave the list a useful height scrolls the page. The dashboard is sized to a screen by its content: the alerts banner, then home, whose hero takes the height that is
+  leave the list a useful height scrolls the page. With nothing to list, the list's room says why
+  (all clear, nothing found, couldn't check), and offers to try again whenever something wasn't checked. The dashboard is sized to a screen by its content: the alerts banner, then home, whose hero takes the height that is
   left and shows the next hours (24 on a wide screen, six on a phone). That is all of it at every
   width: the other places you follow are in the sidebar and on `/places`, and the banner names any
   that needs attention. Only a prompt can follow the hero: the first-run one, or the nudge to follow a
@@ -85,13 +86,15 @@ Problems found when walking the app, and what changed.
 | Dashboard hero's name was not a link                                                                  | The primary path ("open this forecast") was a small button                            | The place name links to its forecast too                                             |
 | Locations opened with a sky banner ("1 location", "Countries 1")                                      | It restated the tab's count and pushed the home card off a phone's first screen       | A plain title with Add a Location at its end, as on Alerts                           |
 | The map opened with a sky banner ("Last 2 Hours", "Locations 2")                                      | The map got half a laptop screen and its play button fell below the fold              | A plain title; the map fills the screen between it and the radar controls            |
+| Alerts swapped its title for a sky banner when nothing was active, and "couldn't check" had no retry  | The page changed shape with its state, and a failed check was a dead end said twice   | The same title in every state; the reason in the list's room, with Try Again         |
+| One slow alert feed held the whole Alerts page (12.7s of skeleton when a feed timed out)              | Places that had already answered waited for the slowest                               | A shared 4s deadline; what misses it is reported as not checked, with Try Again      |
 
 ## Principles that shaped this
 
 1. **One question per page.** If the heading can't be a single question, split it.
 2. **Summaries link to the full thing** instead of duplicating it (dashboard alerts → `/alerts`,
    forecast teaser → outlook).
-3. **State lives in the URL** where it changes what you see (`?show=official`, the place key, the tab),
+3. **State lives in the URL** where it changes what you see (`?show=warnings`, the place key, the tab),
    so views are linkable and the back button works.
 4. **Say how a number was made** where it appears, and link to `/about` for the detail.
 5. **Most important first, on a phone.** Each page reads now, then anything dangerous, then what

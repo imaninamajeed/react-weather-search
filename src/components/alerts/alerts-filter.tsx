@@ -3,22 +3,24 @@ import { getI18n } from "@/lib/i18n/server";
 import { cn } from "@/lib/utils";
 
 /**
- * Which alerts the page lists: all of them, one severity, or only those issued by a national
- * weather service. Lives in the URL as `?show=`.
+ * Which alerts the page lists: all of them, or one severity. Lives in the URL as `?show=`. Who
+ * issued an alert is not a tab: it is a different question from how serious it is, and every row
+ * already says it (official, with a shield, or a forecast signal).
  */
-export type AlertsShown = "all" | "warnings" | "advisories" | "official";
+export type AlertsShown = "all" | "warnings" | "advisories";
 
 export function parseAlertsShown(value: string | string[] | undefined): AlertsShown {
-  return value === "warnings" || value === "advisories" || value === "official" ? value : "all";
+  return value === "warnings" || value === "advisories" ? value : "all";
 }
 
 /**
- * The tabs that head the alerts page when something is active: All, Warnings, Advisories and
- * Official, each with its count, so the counts the page opens with are also the way to narrow it.
+ * The tabs that head the alerts page when something is active: All, Warnings and Advisories, each
+ * with its count, so the counts the page opens with are also the way to narrow it. Warnings and
+ * Advisories split All between them, so the counts add up.
  * Links, not client tabs, because the choice is in the URL and the list is rendered on the server;
  * they are set in the same type and colours as the `Tabs` on the Locations page, so the two read as
  * one control.
- * On a phone the four share the width (each as wide as its label needs, plus an even share of what
+ * On a phone the three share the width (each as wide as its label needs, plus an even share of what
  * is left), so every tab stays in view in one row with nothing to scroll; only if
  * they still don't fit does a label wrap its count onto a second line.
  */
@@ -26,13 +28,10 @@ export async function AlertsFilter({
   shown,
   warnings,
   advisories,
-  official,
 }: {
   shown: AlertsShown;
   warnings: number;
   advisories: number;
-  /** Alerts from a national weather service, of either severity. */
-  official: number;
 }) {
   const { t } = await getI18n();
   const text = t.alerts.filter;
@@ -40,7 +39,6 @@ export async function AlertsFilter({
     { value: "all", href: "/alerts", label: text.all(warnings + advisories) },
     { value: "warnings", href: "/alerts?show=warnings", label: text.warnings(warnings) },
     { value: "advisories", href: "/alerts?show=advisories", label: text.advisories(advisories) },
-    { value: "official", href: "/alerts?show=official", label: text.official(official) },
   ];
 
   return (
