@@ -42,7 +42,7 @@ export async function ConfidencePanel({
         {summarizeConfidence(days, units, today, locale)}
       </p>
 
-      <ConfidenceChart days={days} units={units} />
+      <ConfidenceChart days={days} units={units} today={today} />
 
       <details className="rounded-lg border border-border">
         <summary
@@ -110,22 +110,26 @@ export async function ConfidencePanel({
       </details>
 
       <details className="text-sm text-muted-foreground">
-        <summary className="cursor-pointer font-medium text-foreground select-none">
+        <summary
+          data-touch-target
+          className="cursor-pointer py-1 font-medium text-foreground select-none"
+        >
           {text.howCalculated}
         </summary>
         <p className="mt-2 max-w-prose">
           {text.explanation(
             CONFIDENCE_THRESHOLDS.highMaxSpread,
             CONFIDENCE_THRESHOLDS.mediumMaxSpread,
-          )}{" "}
-          <Link
-            href="/about#confidence"
-            className="underline decoration-border underline-offset-4 hover:decoration-foreground"
-          >
-            {text.moreOnMethods}
-          </Link>
-          .
+          )}
         </p>
+        {/* On a line of its own, so it can have a finger-sized target without covering the text. */}
+        <Link
+          href="/about#confidence"
+          data-touch-target
+          className="mt-3 inline-block underline decoration-border underline-offset-4 hover:decoration-foreground"
+        >
+          {text.moreOnMethods}
+        </Link>
       </details>
     </div>
   );

@@ -7,8 +7,10 @@ import { Button } from "@/components/ui/button";
 import { useMessages } from "@/lib/i18n/client";
 
 interface ForecastBoundaryProps {
-  name: string;
-  subtitle: string;
+  /** The place's name and subtitle, for a page whose title needs the forecast (the Forecast tab's
+   *  hero). Leave out where the page's title already stands outside the boundary. */
+  name?: string;
+  subtitle?: string;
   /** Map, Save and Set as Home: they don't need the forecast, so an outage doesn't take them away. */
   actions?: ReactNode;
 }
@@ -19,13 +21,15 @@ function Fallback({ name, subtitle, actions }: ForecastBoundaryProps, { retry }:
   return (
     <div className="flex flex-col gap-4">
       {/* The page is still this place's: its name stays the heading, as when the forecast loads. */}
-      <header>
-        <h1 id="place-title" className="font-heading text-4xl sm:text-5xl">
-          {name}
-        </h1>
-        <p className="mt-2 text-muted-foreground">{subtitle}</p>
-        {actions && <div className="mt-4">{actions}</div>}
-      </header>
+      {name && (
+        <header>
+          <h1 id="place-title" className="font-heading text-4xl sm:text-5xl">
+            {name}
+          </h1>
+          <p className="mt-2 text-muted-foreground">{subtitle}</p>
+          {actions && <div className="mt-4">{actions}</div>}
+        </header>
+      )}
       <section
         role="alert"
         aria-labelledby="forecast-error-title"

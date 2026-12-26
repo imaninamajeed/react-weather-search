@@ -88,7 +88,7 @@ export const place = defineMessages(
     },
     daily: {
       indicative: (from: number, to: number) =>
-        `Days ${from}–${to}: indicative only, see Forecast Confidence`,
+        `Days ${from}–${to}: indicative only, confidence not rated`,
       notRated: "Confidence not rated this far ahead",
       chanceOfRain: "chance of rain",
       confidenceFor: (level: string) => `${level} confidence`,
@@ -145,15 +145,11 @@ export const place = defineMessages(
         `Daily rainfall predicted by ECMWF, GFS and ICON for the next ${count} days. A table with every value follows the chart.`,
     },
     outlook: {
-      label: "Plan Ahead",
-      lead: "Two weeks of daily forecasts, and how far each day can be trusted.",
       daily: "14-Day Outlook",
       confidence: "Forecast Confidence",
       loading: "Loading Outlook",
     },
     history: {
-      label: "Climate",
-      lead: "The last twelve months compared with what is normal here, using 1991–2020 as the baseline.",
       summary: "The Year at a Glance",
       highs: "Daily Highs",
       rain: "Monthly Rainfall",
@@ -307,7 +303,7 @@ export const place = defineMessages(
     },
     daily: {
       indicative: (from, to) =>
-        `Hari ${from}–${to}: sebagai petunjuk sahaja, lihat Keyakinan Ramalan`,
+        `Hari ${from}–${to}: sebagai petunjuk sahaja, keyakinan tidak dinilai`,
       notRated: "Keyakinan tidak dinilai sejauh ini",
       chanceOfRain: "kemungkinan hujan",
       confidenceFor: (level) => `Keyakinan ${level}`,
@@ -364,15 +360,11 @@ export const place = defineMessages(
         `Hujan harian yang diramal oleh ECMWF, GFS dan ICON untuk ${count} hari seterusnya. Jadual dengan setiap nilai mengikuti carta.`,
     },
     outlook: {
-      label: "Rancang Awal",
-      lead: "Ramalan harian untuk dua minggu, dan setakat mana setiap hari boleh dipercayai.",
       daily: "Tinjauan 14 Hari",
       confidence: "Keyakinan Ramalan",
       loading: "Memuatkan Tinjauan",
     },
     history: {
-      label: "Iklim",
-      lead: "Dua belas bulan lalu berbanding apa yang normal di sini, menggunakan 1991–2020 sebagai garis dasar.",
       summary: "Setahun Sepintas Lalu",
       highs: "Suhu Tertinggi Harian",
       rain: "Hujan Bulanan",

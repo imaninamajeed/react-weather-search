@@ -45,8 +45,8 @@ async function HistoryRoute({ params }: Pick<PageProps<"/place/[key]/history">, 
   const summary = summarizeHistory(days, months);
 
   return (
-    <div className="flex flex-col gap-6 fit:gap-3">
-      <SubpageHeader label={text.label} place={place} lead={text.lead} forecast={forecast} />
+    <div className="flex flex-col gap-4 fit:gap-3">
+      <SubpageHeader place={place} />
 
       <SectionCard id="summary" title={text.summary} quietTitleAtFit>
         <HistoryStats summary={summary} units={units} />
@@ -88,9 +88,10 @@ export default function HistoryPage(props: PageProps<"/place/[key]/history">) {
     <main
       data-wide
       id="main"
-      className="mx-auto w-full max-w-(--page-max) flex-1 px-4 py-8 fit:pt-3 fit:pb-3"
+      className="mx-auto w-full max-w-(--page-max) flex-1 px-4 pt-2 pb-8 md:pt-4 fit:pb-3"
     >
-      <div className="flex flex-col gap-6 fit:gap-2">
+      {/* The same frame as the Forecast tab's, so the tabs stay put when switching views. */}
+      <div className="flex flex-col gap-4 fit:gap-2">
         <Suspense fallback={null}>
           <Nav params={props.params} />
         </Suspense>

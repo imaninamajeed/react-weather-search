@@ -41,7 +41,7 @@ export async function DailyList({
   return (
     <div className="@container/daily">
       {confidence && (
-        // The dots are only words from @lg up, so a phone needs the key spelled out once.
+        // The rows show dots only, so the key spells the levels out once.
         <p className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
           <span className="label-caps">{t.place.daily.confidenceLegend}</span>
           {(["high", "medium", "low"] as const).map((level) => (
@@ -66,11 +66,14 @@ export async function DailyList({
               )}
               <li
                 className={cn(
-                  "grid items-center gap-x-3",
+                  "grid items-center gap-x-2.5 @xl/daily:gap-x-3",
                   "py-2.5 fit:py-1.5",
+                  // Below @sm the chance of rain sits under the icon, so the low-to-high bar keeps
+                  // most of the row: given its own column there, the fixed columns ate all of it.
+                  // From @sm it has a column; from @xl the condition's name joins it.
                   confidence
-                    ? "grid-cols-[3.5rem_1.75rem_3.25rem_1fr_2.5rem] @lg/daily:grid-cols-[5.5rem_11rem_4.5rem_1fr_6.5rem]"
-                    : "grid-cols-[3.5rem_1.75rem_3.25rem_1fr] @max-[17rem]/daily:grid-cols-[2.75rem_1.25rem_1fr] @lg/daily:grid-cols-[5.5rem_11rem_4.5rem_1fr]",
+                    ? "grid-cols-[3.5rem_2.75rem_1fr_2.25rem] @sm/daily:grid-cols-[3.5rem_1.5rem_3.25rem_1fr_2.25rem] @xl/daily:grid-cols-[5.5rem_1.5rem_8rem_4rem_1fr_2.5rem]"
+                    : "grid-cols-[3.5rem_2.75rem_1fr] @sm/daily:grid-cols-[3.5rem_1.5rem_3.25rem_1fr] @xl/daily:grid-cols-[5.5rem_1.5rem_8rem_4rem_1fr]",
                 )}
               >
                 <div>
@@ -79,28 +82,30 @@ export async function DailyList({
                   </p>
                   {/* The full list runs two weeks, so each weekday appears twice: there the date
                       always shows. A three-day teaser keeps it for wide cards only. */}
-                  <p className={cn("label-caps", limit !== undefined && "hidden @lg/daily:block")}>
+                  <p className={cn("label-caps", limit !== undefined && "hidden @xl/daily:block")}>
                     {formatDayMonth(day.date, locale)}
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                {/* One cell below @sm (icon over chance of rain); from @sm its parts take columns
+                    of their own. The name stays out of the grid (sr-only) until @xl. */}
+                <div className="flex flex-col items-center gap-0.5 @sm/daily:contents">
                   <WeatherIcon name={weather.icon} className="size-6" />
-                  <span className="hidden text-sm @lg/daily:inline">{weather.label}</span>
-                  <span className="sr-only @lg/daily:hidden">{weather.label}</span>
+                  <span className="sr-only @xl/daily:not-sr-only @xl/daily:truncate @xl/daily:text-sm">
+                    {weather.label}
+                  </span>
+                  <p
+                    className="flex items-center gap-0.5 text-xs text-muted-foreground @sm/daily:gap-1 @sm/daily:text-sm"
+                    title={formatPrecipitation(day.precipitationSum, units)}
+                  >
+                    <IconDroplets aria-hidden="true" className="size-3 @sm/daily:size-3.5" />
+                    <span className="tnum">{day.precipitationProbabilityMax}%</span>
+                    <span className="sr-only">{t.place.daily.chanceOfRain}</span>
+                  </p>
                 </div>
 
-                <p
-                  className="flex items-center gap-1 text-sm text-muted-foreground @max-[17rem]/daily:hidden"
-                  title={formatPrecipitation(day.precipitationSum, units)}
-                >
-                  <IconDroplets aria-hidden="true" className="size-3.5" />
-                  <span className="tnum">{day.precipitationProbabilityMax}%</span>
-                  <span className="sr-only">{t.place.daily.chanceOfRain}</span>
-                </p>
-
-                <div className="flex items-center gap-3">
-                  <span className="tnum w-9 text-right text-sm text-muted-foreground">
+                <div className="flex items-center gap-2 @xl/daily:gap-3">
+                  <span className="tnum w-8 text-right text-sm text-muted-foreground">
                     {formatTemperature(day.temperatureMin, units)}
                   </span>
                   <div aria-hidden="true" className="relative h-1.5 flex-1 rounded-full bg-muted">
@@ -125,30 +130,32 @@ export async function DailyList({
                       />
                     )}
                   </div>
-                  <span className="tnum w-9 text-sm font-medium">
+                  <span className="tnum w-8 text-sm font-medium">
                     {formatTemperature(day.temperatureMax, units)}
                   </span>
                 </div>
 
                 {confidence && (
-                  <p className="flex items-center justify-end gap-2 text-sm">
+                  <p className="flex items-center justify-end text-sm">
                     {confidence[day.date] ? (
                       <>
+                        {/* Dots only: the key above names the levels, and words would take the
+                            bar's room. */}
                         <ConfidenceDots level={confidence[day.date]} />
-                        <span className="hidden @lg/daily:inline">
-                          {t.place.confidence.levels[confidence[day.date]!]}
-                        </span>
                         <span className="sr-only">
                           {t.place.daily.confidenceFor(
                             t.place.confidence.levels[confidence[day.date]!],
                           )}
                         </span>
                       </>
-                    ) : (
+                    ) : index < FIRM_DAYS ? (
                       <span className="text-muted-foreground" title={t.place.daily.notRated}>
                         <span aria-hidden="true">–</span>
                         <span className="sr-only">{t.place.daily.notRated}</span>
                       </span>
+                    ) : (
+                      // Past the divider, which says why, a dash on every row would only repeat it.
+                      <span className="sr-only">{t.place.daily.notRated}</span>
                     )}
                   </p>
                 )}

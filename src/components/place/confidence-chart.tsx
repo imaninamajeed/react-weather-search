@@ -22,9 +22,19 @@ const COLORS: Record<ModelId, string> = {
 
 type Row = { date: string; band: [number, number] | null } & Partial<Record<ModelId, number>>;
 
-export function ConfidenceChart({ days, units }: { days: DayConfidence[]; units: Units }) {
+export function ConfidenceChart({
+  days,
+  units,
+  today,
+}: {
+  days: DayConfidence[];
+  units: Units;
+  /** The place's date today: that day is labelled Today, as in the 14-day list beside it. */
+  today: string;
+}) {
   const locale = useLocale();
-  const text = useMessages().place;
+  const messages = useMessages();
+  const text = messages.place;
   const [metric, setMetric] = useState<Metric>("temperature");
   const labels = unitLabels(units);
   const convert = (value: number) =>
@@ -116,7 +126,9 @@ export function ConfidenceChart({ days, units }: { days: DayConfidence[]; units:
             <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis
               dataKey="date"
-              tickFormatter={(date: string) => formatWeekday(date, "short", locale)}
+              tickFormatter={(date: string) =>
+                date === today ? messages.common.today : formatWeekday(date, "short", locale)
+              }
               tickLine={false}
               axisLine={{ stroke: "var(--border)" }}
               tickMargin={8}

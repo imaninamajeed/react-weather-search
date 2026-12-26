@@ -284,7 +284,9 @@ test.describe("outlook", () => {
     await page.goto("/place/8504423-subang-jaya/outlook");
     const daily = page.getByRole("region", { name: "14-day outlook" });
     // 14 days listed; the models cover the first 7, each rated high, medium or low.
-    await expect(daily.getByText("Days 8–14: indicative only", { exact: false })).toBeVisible();
+    await expect(
+      daily.getByText("Days 8–14: indicative only, confidence not rated", { exact: false }),
+    ).toBeVisible();
     await expect(daily.getByText(/(High|Medium|Low) confidence/)).toHaveCount(7);
 
     const section = page.getByRole("region", { name: "Forecast confidence" });
@@ -303,7 +305,7 @@ test.describe("outlook", () => {
     );
     await tabs.getByRole("link", { name: "Outlook" }).click();
     await expect(page).toHaveURL(/\/outlook$/);
-    await expect(page.getByText("Plan Ahead")).toBeVisible();
+    await expect(page.getByRole("region", { name: "14-day outlook" })).toBeVisible();
     // Let the new view finish loading before moving on; navigating mid-stream is what made this flaky.
     await page.waitForLoadState("networkidle");
     await tabs.getByRole("link", { name: "Climate" }).click();
