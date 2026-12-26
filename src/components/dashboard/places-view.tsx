@@ -4,9 +4,8 @@ import { SectionCard } from "@/components/shared/section-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getI18n } from "@/lib/i18n/server";
 import { getPreferences } from "@/lib/preferences";
-import { homePlace } from "@/lib/preferences-core";
+import { hasChosenHome, homePlace } from "@/lib/preferences-core";
 import { Onboarding } from "./onboarding";
-import { OpenSearchButton } from "./open-search-button";
 import { HomeCard } from "./home-card";
 import { PlacesTabs } from "./places-tabs";
 import { SavedGrid } from "./saved-grid";
@@ -21,9 +20,10 @@ import { WeekAheadTable } from "./week-ahead-table";
  * "manage mode". Home is not in the reorderable list, so nothing can be dropped above it.
  */
 export async function PlacesView() {
-  const [{ units, places, ...rest }, { t }] = await Promise.all([getPreferences(), getI18n()]);
+  const [preferences, { t }] = await Promise.all([getPreferences(), getI18n()]);
+  const { units, places } = preferences;
   const text = t.dashboard.view;
-  const home = homePlace({ units, places, ...rest });
+  const home = homePlace(preferences);
   const homeSaved = places.some((place) => place.key === home.key);
   const others = places.filter((place) => place.key !== home.key);
 
@@ -33,19 +33,24 @@ export async function PlacesView() {
       savedLabel={text.savedTab}
       savedCount={others.length}
       savedAction={others.length > 1 ? <SavedLayoutMenu /> : null}
-      action={<OpenSearchButton label={text.addLocation} variant="outline" size="sm" />}
       home={
-        // A home that is only the default city is not saved, so it has nothing to reorder or remove.
-        <Suspense
-          fallback={<Skeleton aria-hidden="true" className="h-[30rem] w-full rounded-4xl" />}
-        >
-          <HomeCard
-            place={home}
-            units={units}
-            manage={homeSaved ? { isFirst: true, isLast: true } : undefined}
-            example={!homeSaved}
-          />
-        </Suspense>
+        <div className="flex flex-col gap-3">
+          {/* The card's "Example" badge says what this is; this line says how to change it. */}
+          {!hasChosenHome(preferences) && (
+            <p className="px-1 text-sm text-muted-foreground">{text.exampleHome(home.name)}</p>
+          )}
+          {/* A home that is only the default city is not saved, so it has nothing to reorder or remove. */}
+          <Suspense
+            fallback={<Skeleton aria-hidden="true" className="h-[30rem] w-full rounded-4xl" />}
+          >
+            <HomeCard
+              place={home}
+              units={units}
+              manage={homeSaved ? { isFirst: true, isLast: true } : undefined}
+              example={!homeSaved}
+            />
+          </Suspense>
+        </div>
       }
       saved={
         others.length === 0 ? (
@@ -77,8 +82,8 @@ export async function PlacesView() {
                 ),
               }))}
             />
-            {/* The comparison the banner promises, in plain sight: the tiles keep theirs behind a
-                hover or a tap, which nobody finds unprompted. */}
+            {/* The comparison in plain sight: the tiles keep theirs behind a hover or a tap, which
+                nobody finds unprompted. */}
             <SectionCard id="week-ahead" title={text.weekAhead}>
               <SectionBoundary title={text.weekAhead}>
                 <Suspense

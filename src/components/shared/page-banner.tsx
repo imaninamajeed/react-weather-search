@@ -4,7 +4,7 @@ import { skyPreset, type SkyPalette } from "@/lib/weather/sky";
 import { cn } from "@/lib/utils";
 
 /**
- * The banner that opens a top-level page (Locations, Map, and Alerts when nothing is active),
+ * The banner that opens a top-level page (Map, and Alerts when nothing is active),
  * painted with a sky that sets the page's mood. A label, a headline and a line of lead on the
  * left, with room under them for the page's own controls (`children`), and something on the right
  * (`aside`: figures, or an illustration). On a phone it is deliberately short (smaller headline and

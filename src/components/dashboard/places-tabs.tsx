@@ -6,15 +6,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 /**
  * The two lists on the Locations page: the home location on its own, and the other locations you
  * have saved. The cards are server-rendered and arrive as props; this only switches between them.
- * At the end of the tab row sit the one button that adds a location and, after it and on the saved
- * tab only, the control for how the saved tiles are laid out. The button stays put when the menu
- * comes and goes.
+ * On the saved tab the control for how the saved tiles are laid out sits at the end of the tab row
+ * (the button that adds a location is in the page's title row, so it never moves).
  */
 export function PlacesTabs({
   homeLabel,
   savedLabel,
   savedCount,
-  action,
   savedAction,
   home,
   saved,
@@ -22,8 +20,7 @@ export function PlacesTabs({
   homeLabel: string;
   savedLabel: string;
   savedCount: number;
-  action: ReactNode;
-  /** After the action, while the saved tab is showing. */
+  /** At the end of the tab row, while the saved tab is showing. */
   savedAction: ReactNode;
   home: ReactNode;
   saved: ReactNode;
@@ -40,10 +37,7 @@ export function PlacesTabs({
             <span className="tnum text-muted-foreground">{savedCount}</span>
           </TabsTrigger>
         </TabsList>
-        <div className="flex items-center gap-2">
-          {action}
-          {tab === "saved" && savedAction}
-        </div>
+        {tab === "saved" && savedAction}
       </div>
       <TabsContent value="home">{home}</TabsContent>
       <TabsContent value="saved">{saved}</TabsContent>

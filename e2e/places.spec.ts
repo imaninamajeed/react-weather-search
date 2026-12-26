@@ -44,8 +44,11 @@ test("saving, setting home, reordering and removing with undo", async ({ page })
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Saved Subang Jaya")).toBeVisible();
 
-  // The Locations page has Home on its own tab and the other saved locations on the next.
+  // The Locations page has Home on its own tab and the other saved locations on the next. A plain
+  // title heads it, as on Alerts, with no sky banner pushing the list down.
   await page.goto("/places");
+  await expect(page.getByRole("heading", { level: 1, name: "Locations" })).toBeVisible();
+  await expect(page.locator("main section[data-sky]")).toHaveCount(0);
   const cards = page.locator("article:visible h3");
   await expect(cards).toHaveText(["Subang Jaya"]);
   await page.getByRole("tab", { name: /Saved Locations/ }).click();
