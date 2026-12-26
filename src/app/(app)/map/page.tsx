@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { MapBanner } from "@/components/map/map-banner";
+import { BackToPlace } from "@/components/map/back-to-place";
 import { ReadingMapDialog } from "@/components/map/reading-map-dialog";
 import { WeatherMap, type MapPlace } from "@/components/map/weather-map";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -56,26 +56,34 @@ async function MapContent({ searchParams }: Pick<PageProps<"/map">, "searchParam
   );
 }
 
+/**
+ * One screen, as on the Alerts page: `data-screen` holds the page to the viewport (see the app
+ * layout), the title row and the radar controls keep their place, and the map takes all the height
+ * between them. The title is the page's name with the legend's button at its far end; a way back to
+ * a place's forecast sits above it when the map was opened from one.
+ */
 export default function MapPage(props: PageProps<"/map">) {
   return (
     <main
       data-wide
+      data-screen
       id="main"
-      className="mx-auto w-full max-w-(--page-max) flex-1 px-4 pt-2 pb-6 md:pt-4 fit:pb-3"
+      className="mx-auto flex min-h-0 w-full max-w-(--page-max) flex-1 flex-col gap-3 px-4 pt-2 pb-2 md:pt-4 md:pb-4"
     >
-      {/* As on the Alerts page, the banner is the page's heading: the `h1` is for assistive tech only. */}
-      <h1 className="sr-only">
-        <Text id="nav.map" />
-      </h1>
-      <div className="mb-4 space-y-4 fit:mb-3 fit:space-y-3">
-        <Suspense fallback={<Skeleton aria-hidden="true" className="h-56 w-full rounded-4xl" />}>
-          <MapBanner searchParams={props.searchParams} />
+      <div className="flex shrink-0 flex-col gap-2 pt-1 sm:pt-2">
+        <Suspense fallback={null}>
+          <BackToPlace searchParams={props.searchParams} />
         </Suspense>
-        <div className="flex justify-end">
-          <ReadingMapDialog />
+        <div className="flex items-end gap-3">
+          <h1 className="font-heading text-4xl leading-[0.95] sm:text-5xl">
+            <Text id="nav.map" />
+          </h1>
+          <ReadingMapDialog className="ml-auto" />
         </div>
       </div>
-      <Suspense fallback={<Skeleton aria-hidden="true" className="h-[60svh] w-full rounded-xl" />}>
+      <Suspense
+        fallback={<Skeleton aria-hidden="true" className="min-h-72 w-full flex-1 rounded-xl" />}
+      >
         <MapContent searchParams={props.searchParams} />
       </Suspense>
     </main>

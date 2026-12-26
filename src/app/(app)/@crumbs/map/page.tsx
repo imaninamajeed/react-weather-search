@@ -6,7 +6,7 @@ export default function Crumbs() {
     <PageBreadcrumb
       trail={[
         { label: <Text id="nav.dashboard" />, href: "/dashboard" },
-        { label: <Text id="nav.radarMap" /> },
+        { label: <Text id="nav.map" /> },
       ]}
     />
   );

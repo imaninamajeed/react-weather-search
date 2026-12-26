@@ -125,6 +125,7 @@ Colour, radius and font come from CSS variables in `globals.css`, exposed to Tai
 | Chart series               | `var(--chart-1…5)`, assigned per entity in a fixed order (see the note in `globals.css`)               |
 | Sidebar                    | `bg-sidebar`, `text-sidebar-foreground`, `sidebar-accent`, `sidebar-border`                            |
 | Weather glyph colours      | `--icon-sun`, `-moon`, `-cloud`, `-rain`, `-snow`, `-bolt`, `-fog` (+ `-shade`), e.g. `text-icon-rain` |
+| Rain radar legend          | `--radar-light`, `-moderate`, `-heavy`, `-intense`, `-extreme`: the radar image's own colours          |
 | Text on a sky              | `text-sky-ink`, `text-sky-ink-muted`, `text-sky-accent`; usually automatic (see below)                 |
 | Brand art / accents        | `--brand-*` only for the mark, the welcome page and the "Now" dot, never for body UI                   |
 

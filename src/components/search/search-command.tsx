@@ -47,7 +47,7 @@ const DESTINATIONS = [
   { href: "/dashboard", label: "dashboard", icon: IconLayoutDashboard },
   { href: "/alerts", label: "alerts", icon: IconAlertTriangle },
   { href: "/places", label: "locations", icon: IconListDetails },
-  { href: "/map", label: "radarMap", icon: IconMap },
+  { href: "/map", label: "map", icon: IconMap },
   // The sidebar holds the only other link to it, and a phone has no sidebar.
   { href: "/about", label: "about", icon: IconInfoCircle },
 ] as const;

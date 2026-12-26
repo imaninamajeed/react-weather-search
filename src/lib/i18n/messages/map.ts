@@ -3,20 +3,14 @@ import { defineMessages } from "../define";
 /** The radar map page. */
 export const map = defineMessages(
   {
-    label: "Live Radar",
-    lead: "Rain radar for the last two hours, with the locations you follow. Tap or click anywhere for the weather at that spot.",
     backToPlace: (name: string) => `${name} forecast`,
     center: "Center the Map",
-    banner: {
-      title: "Last 2 Hours",
-      locations: "Locations",
-    },
     reading: {
       title: "Reading the Map",
       description:
         "The short version: blue is rain, pins are your places. Point at a pin to see its weather.",
       rainTerm: "Blue Is Rain",
-      rain: "Paler blue is light rain. Deeper, warmer colours are heavier.",
+      rain: "Pale blue is light rain and deep blue is heavy. Yellow to orange is very heavy.",
       homeTerm: "Home Pin",
       home: "Your home place. Click it to zoom in.",
       savedTerm: "Saved Pins",
@@ -36,21 +30,23 @@ export const map = defineMessages(
       loading: "Loading weather…",
       failed: "Couldn't load the weather here. Try again in a moment.",
       feels: (condition: string, temperature: string) => `${condition}, feels ${temperature}`,
-      windRain: (speed: string, percent: number) => `Wind ${speed}, Rain ${percent}%`,
+      wind: "Wind",
+      chanceOfRain: "Chance of rain",
       openForecast: "Open Forecast →",
     },
     region:
       "Weather map. Saved locations are links; click anywhere else for the weather at that spot.",
-    twoFingers: "Use two fingers to move the map",
     mapFailed:
-      "The map couldn't load. This usually means your browser has WebGL turned off, or the map provider is unreachable. Your locations are still available from the dashboard.",
+      "The map couldn't start in this browser. This usually means WebGL is turned off. Your locations are still available from the dashboard.",
+    mapUnreachable:
+      "The map provider isn't responding, so the map couldn't load. Try again in a moment. Your locations are still available from the dashboard.",
     radar: {
       pause: "Pause Radar Animation",
       play: "Play Radar Animation",
       time: "Radar Time",
       latestFrame: "Latest frame",
       minutesBefore: (minutes: number) => `${minutes} minutes before the latest frame`,
-      caption: (frame: string) => `Radar, ${frame}, your time`,
+      caption: (frame: string) => `${frame}, your time`,
       latest: "(latest)",
       earlier: (minutes: number) => `(${minutes} min earlier)`,
       opacity: "Radar Opacity",
@@ -58,27 +54,16 @@ export const map = defineMessages(
       opacityCaption: (value: number) => `Radar Opacity: ${value}%`,
       unavailable: "Rain radar is unavailable right now. The map and your locations still work.",
     },
-    credit: {
-      radarBy: "Radar by",
-      afterRadar: "; at high zoom the radar image is scaled up from its coarsest tiles. Basemap by",
-      afterBasemap: ", © OpenMapTiles, data © OpenStreetMap contributors.",
-    },
   },
   {
-    label: "Radar Langsung",
-    lead: "Radar hujan untuk dua jam lalu, bersama lokasi yang anda ikuti. Ketik atau klik di mana-mana untuk melihat cuaca di tempat itu.",
     backToPlace: (name) => `Ramalan ${name}`,
     center: "Pusatkan Peta",
-    banner: {
-      title: "2 Jam Lepas",
-      locations: "Lokasi",
-    },
     reading: {
       title: "Membaca Peta",
       description:
         "Ringkasnya: biru ialah hujan, pin ialah tempat anda. Halakan penuding pada pin untuk melihat cuacanya.",
       rainTerm: "Biru Ialah Hujan",
-      rain: "Biru pucat ialah hujan renyai. Warna lebih pekat dan hangat ialah hujan lebih lebat.",
+      rain: "Biru pucat ialah hujan renyai dan biru pekat ialah hujan lebat. Kuning hingga jingga ialah hujan sangat lebat.",
       homeTerm: "Pin Rumah",
       home: "Tempat rumah anda. Klik untuk zum masuk.",
       savedTerm: "Pin Tersimpan",
@@ -99,21 +84,23 @@ export const map = defineMessages(
       loading: "Memuatkan cuaca…",
       failed: "Tidak dapat memuatkan cuaca di sini. Cuba lagi sebentar nanti.",
       feels: (condition, temperature) => `${condition}, terasa ${temperature}`,
-      windRain: (speed, percent) => `Angin ${speed}, Hujan ${percent}%`,
+      wind: "Angin",
+      chanceOfRain: "Kemungkinan hujan",
       openForecast: "Buka Ramalan →",
     },
     region:
       "Peta cuaca. Lokasi tersimpan ialah pautan; klik di mana-mana lagi untuk melihat cuaca di tempat itu.",
-    twoFingers: "Gunakan dua jari untuk menggerakkan peta",
     mapFailed:
-      "Peta tidak dapat dimuatkan. Ini biasanya bermakna WebGL dimatikan pada pelayar anda, atau pembekal peta tidak dapat dicapai. Lokasi anda masih boleh diakses daripada papan pemuka.",
+      "Peta tidak dapat dimulakan dalam pelayar ini. Ini biasanya bermakna WebGL dimatikan. Lokasi anda masih boleh diakses daripada papan pemuka.",
+    mapUnreachable:
+      "Pembekal peta tidak bertindak balas, jadi peta tidak dapat dimuatkan. Cuba lagi sebentar nanti. Lokasi anda masih boleh diakses daripada papan pemuka.",
     radar: {
       pause: "Jeda Animasi Radar",
       play: "Mainkan Animasi Radar",
       time: "Masa Radar",
       latestFrame: "Bingkai terkini",
       minutesBefore: (minutes) => `${minutes} minit sebelum bingkai terkini`,
-      caption: (frame) => `Radar, ${frame}, waktu anda`,
+      caption: (frame) => `${frame}, waktu anda`,
       latest: "(terkini)",
       earlier: (minutes) => `(${minutes} min lebih awal)`,
       opacity: "Kelegapan Radar",
@@ -121,12 +108,6 @@ export const map = defineMessages(
       opacityCaption: (value) => `Kelegapan Radar: ${value}%`,
       unavailable:
         "Radar hujan tidak tersedia buat masa ini. Peta dan lokasi anda masih berfungsi.",
-    },
-    credit: {
-      radarBy: "Radar oleh",
-      afterRadar:
-        "; pada zum tinggi, imej radar dibesarkan daripada jubin paling kasarnya. Peta asas oleh",
-      afterBasemap: ", © OpenMapTiles, data © penyumbang OpenStreetMap.",
     },
   },
 );
